@@ -1,0 +1,15 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.pgm binary
+*.png binary
+*.gif binary
+*.usd binary
+*.usda text eol=lf
+*.zip binary
+*.mp4 binary
+*.docx binary
+archive/** -text whitespace=cr-at-eol
+archive/handoffs/office_video_20261112/baseline_to_final.patch -text -whitespace

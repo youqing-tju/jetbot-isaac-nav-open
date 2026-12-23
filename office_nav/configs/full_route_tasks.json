@@ -1,0 +1,32 @@
+{
+  "version": "2026-11-12-full-route-v1",
+  "description": "Full Office route with an independent dynamic-cart encounter.",
+  "tasks": [
+    {
+      "id": "FULL-DYN-01",
+      "start_x": 3.2,
+      "start_y": -14.3,
+      "yaw_deg": 98.4,
+      "goal_x": 1.6,
+      "goal_y": -3.46,
+      "cart_mode": "timeline",
+      "route_kind": "full",
+      "phase": 0.5151515152,
+      "seed": 1,
+      "max_steps": 2400,
+      "condition_freeze": {
+        "derived_from": "T0 full-route truth crossing times",
+        "static_crossing_seconds": {
+          "single": 48.2,
+          "four": 54.2
+        },
+        "cart_cycle_seconds": 28.2857142857,
+        "cart_block_window_after_start_seconds": [
+          46.5714285714,
+          54.5714285714
+        ],
+        "phase": 0.5151515152
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "map_mode": "B",
+  "split": "test",
+  "tasks": [
+    {
+      "id": "OFFICE-V1-TEST-01",
+      "family": "V1",
+      "start_xy": [
+        1.07,
+        -11.3
+      ],
+      "start_yaw_deg": 85,
+      "goal_xy": [
+        1.2,
+        -9.84
+      ],
+      "goal_yaw_deg": 92,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.0,
+          -10.48,
+          0.05
+        ],
+        "size": [
+          0.25,
+          0.3,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TEST-02",
+      "family": "V1",
+      "start_xy": [
+        1.17,
+        -11.22
+      ],
+      "start_yaw_deg": 95,
+      "goal_xy": [
+        1.01,
+        -9.76
+      ],
+      "goal_yaw_deg": 88,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.12,
+          -10.54,
+          0.065
+        ],
+        "size": [
+          0.29,
+          0.26,
+          0.13
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TEST-03",
+      "family": "V1",
+      "start_xy": [
+        1.13,
+        -11.17
+      ],
+      "start_yaw_deg": 89,
+      "goal_xy": [
+        1.16,
+        -9.83
+      ],
+      "goal_yaw_deg": 95,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.22,
+          -10.45,
+          0.07
+        ],
+        "size": [
+          0.3,
+          0.3,
+          0.14
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-T0-TEST-01",
+      "family": "T0",
+      "start_xy": [
+        1.21,
+        -11.32
+      ],
+      "start_yaw_deg": 97,
+      "goal_xy": [
+        1.04,
+        -10.44
+      ],
+      "goal_yaw_deg": 90,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B"
+    }
+  ]
+}

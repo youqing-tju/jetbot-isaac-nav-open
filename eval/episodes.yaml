@@ -1,0 +1,81 @@
+# Evaluation episode set for the three-way comparison (plan A/B/C).
+#
+# All poses are in the factory WORLD frame (the Isaac scene frame), matching the
+# handover document and atomlib.constants.  obstacle_seed picks the extra static
+# boxes spawned by rl2d.spawn.obstacle_boxes_for_seed: "none" runs the base scene,
+# 11/22 run the baked variants (eval/bake_variants.py writes both the USD variants
+# and the matching nav maps from the same seeds).
+#
+# Coverage: 4 diagonal long-range, 4 shelf-corridor, 4 around-the-obstacle routes.
+# Seeds are balanced: none x4, 11 x4, 22 x4.
+
+spawn_world: [0.0, 0.0, 0.0]   # TODO(cloud): verify against /odom on first boot
+                               # (待核对点1: ros2 topic echo /odom --once, robot untouched)
+goal_tolerance: 0.25           # judged on the world-frame trajectory (metrics.py)
+timeout_sim_seconds: 240       # per-leg budget; the room diagonal is ~12 m
+methods: [nav2, hybrid, e2e]
+
+episodes:
+  # ---- diagonal long-range -----------------------------------------------------
+  - name: diag_lr_ur
+    kind: diagonal
+    start: [0.0, -2.2, 0.56]
+    goal: [7.2, 2.3]
+    obstacle_seed: none
+  - name: diag_ll_ul
+    kind: diagonal
+    start: [7.2, -2.2, 2.64]
+    goal: [-1.0, 2.3]
+    obstacle_seed: 11
+  - name: diag_ul_ll
+    kind: diagonal
+    start: [-1.0, 2.3, -0.50]
+    goal: [7.2, -2.2]
+    obstacle_seed: 22
+  - name: diag_ur_lr
+    kind: diagonal
+    start: [7.2, 2.3, -2.58]
+    goal: [0.0, -2.2]
+    obstacle_seed: none
+  # ---- shelf corridor ----------------------------------------------------------
+  - name: corr_gap_up
+    kind: corridor
+    start: [3.4, -2.3, 1.57]
+    goal: [3.4, 2.3]
+    obstacle_seed: 11
+  - name: corr_gap_down
+    kind: corridor
+    start: [3.7, 2.3, -1.57]
+    goal: [3.7, -2.3]
+    obstacle_seed: 22
+  - name: corr_mid_east
+    kind: corridor
+    start: [-1.0, 0.0, -0.04]
+    goal: [7.2, -0.3]
+    obstacle_seed: none
+  - name: corr_high_west
+    kind: corridor
+    start: [7.2, 1.0, 3.14]
+    goal: [-1.0, 1.0]
+    obstacle_seed: 11
+  # ---- around the (home-parked) moving obstacle --------------------------------
+  - name: obs_weave_east
+    kind: obstacle
+    start: [0.0, 0.35, 0.0]
+    goal: [6.5, 0.35]
+    obstacle_seed: none
+  - name: obs_weave_west
+    kind: obstacle
+    start: [6.5, 0.35, 3.14]
+    goal: [0.0, 0.35]
+    obstacle_seed: 11
+  - name: obs_diag_ne
+    kind: obstacle
+    start: [0.5, -1.5, 0.59]
+    goal: [5.0, 1.5]
+    obstacle_seed: 22
+  - name: obs_diag_sw
+    kind: obstacle
+    start: [5.0, 1.5, -2.55]
+    goal: [0.5, -1.5]
+    obstacle_seed: 22

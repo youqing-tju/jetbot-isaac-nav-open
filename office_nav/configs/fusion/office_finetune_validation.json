@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "map_mode": "B",
+  "split": "validation",
+  "tasks": [
+    {
+      "id": "OFFICE-V1-VAL-01",
+      "family": "V1",
+      "start_xy": [
+        1.04,
+        -11.25
+      ],
+      "start_yaw_deg": 88,
+      "goal_xy": [
+        1.19,
+        -9.85
+      ],
+      "goal_yaw_deg": 91,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.1,
+          -10.5,
+          0.055
+        ],
+        "size": [
+          0.28,
+          0.29,
+          0.11
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-T0-VAL-01",
+      "family": "T0",
+      "start_xy": [
+        1.16,
+        -11.28
+      ],
+      "start_yaw_deg": 93,
+      "goal_xy": [
+        1.07,
+        -10.48
+      ],
+      "goal_yaw_deg": 87,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B"
+    }
+  ]
+}

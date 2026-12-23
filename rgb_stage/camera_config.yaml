@@ -1,0 +1,53 @@
+# 机载 RGB 相机配置（冻结版本 rgb_v1.0，2026-11-23）
+camera:
+  name: front_rgb
+  prim: /World/jetbot/front_rgb
+  parent: /World/jetbot            # 跟随机器人根节点移动/旋转
+  type: perspective
+  resolution: [640, 480]           # width, height
+  fps: 30                          # 仿真 30 Hz 下每帧渲染
+  color_format: RGB8
+  encoding: png                    # 样本落盘；ROS 为 sensor_msgs/Image rgb8
+  focal_length_mm: 16.0
+  horizontal_aperture_mm: 20.955
+  vertical_aperture_mm: 15.716
+  clipping_range_m: [0.05, 200.0]
+
+  mount:
+    translation_m: [0.09, 0.0, 0.13]   # 机器人根节点前 9 cm、上 13 cm（离地 0.25 m）
+    pitch_deg: -5.0                     # 下俯 5°
+    yaw_deg: 0.0
+    roll_deg: 0.0
+    note: 前向机载视角，非第三人称；车体/雷达在相机后方，不遮挡
+
+  intrinsics:
+    fx: 488.66
+    fy: 488.66
+    cx: 320.0
+    cy: 240.0
+    width: 640
+    height: 480
+    model: pinhole
+    note: "fx = focal/h_aper*width; fy = focal/v_aper*height；无畸变"
+
+  frames:
+    camera_link:
+      meaning: 相机安装系（x 前、y 左、z 上），相对 base_link 下俯 5°
+    camera_optical_frame:
+      meaning: ROS 光学系（x 右、y 下、z 前），图像/CameraInfo 的 frame_id
+  tf:
+    - parent: base_link
+      child: camera_link
+      translation_m: [0.09, 0.0, 0.13]
+      rpy_deg: [0.0, -5.0, 0.0]
+    - parent: camera_link
+      child: camera_optical_frame
+      quaternion_xyzw: [-0.5, 0.5, -0.5, 0.5]
+
+  topics:
+    rgb: /camera/rgb
+    camera_info: /camera/camera_info
+  qos:
+    history: keep_last
+    depth: 5
+    reliability: best_effort

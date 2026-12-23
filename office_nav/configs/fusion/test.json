@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "split": "test",
+  "map_mode": "B",
+  "tasks": [
+    {
+      "id": "T0-05",
+      "family": "T0",
+      "start_xy": [
+        3.2,
+        -14.3
+      ],
+      "start_yaw_deg": 160.0,
+      "goal_xy": [
+        2.8,
+        -14.1
+      ],
+      "goal_yaw_deg": 153.4349488229219,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 2400,
+      "map_mode": "B",
+      "obstacle": null
+    },
+    {
+      "id": "T1-05",
+      "family": "T1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "timeline",
+      "phase": 0.459848485,
+      "seed": 1,
+      "max_steps": 400,
+      "map_mode": "B",
+      "obstacle": null
+    },
+    {
+      "id": "T2-05",
+      "family": "T2",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "timeline",
+      "phase": 0.375,
+      "seed": 1,
+      "max_steps": 400,
+      "map_mode": "B",
+      "obstacle": null
+    }
+  ]
+}

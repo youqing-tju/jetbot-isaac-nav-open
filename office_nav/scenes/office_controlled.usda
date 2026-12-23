@@ -1,0 +1,92 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    endTimeCode = 100000
+    metersPerUnit = 1
+    startTimeCode = 0
+    subLayers = [
+        @../../scenes/c_office_lite.usd@
+    ]
+    upAxis = "Z"
+)
+
+over "Graphs"
+{
+    over "differential_controller"
+    {
+        over "ArticulationController"
+        {
+            custom uint inputs:execIn
+            uint inputs:execIn.connect = None
+        }
+    }
+}
+
+over "World"
+{
+    over "ros2_cmd_vel"
+    {
+        over "differential_controller"
+        {
+            custom uint inputs:execIn
+            uint inputs:execIn.connect = </World/ros2_cmd_vel/cmd_vel.outputs:execOut>
+            custom double inputs:maxAngularSpeed = 0.8
+            custom double inputs:maxLinearSpeed = 0.15
+            custom double inputs:maxWheelSpeed = 8
+            custom double inputs:wheelDistance = 0.0934
+            custom double inputs:wheelRadius = 0.0335
+        }
+
+        over "articulation_controller"
+        {
+            custom uint inputs:execIn
+            uint inputs:execIn.connect = </World/ros2_cmd_vel/cmd_vel.outputs:execOut>
+        }
+    }
+
+    over "jetbot"
+    {
+        over "chassis"
+        {
+            vector3f physics:angularVelocity = (0, 0, 0)
+            vector3f physics:velocity = (0, 0, 0)
+            quatf xformOp:orient = (1, 0, 0, 0)
+
+            over "lidar"
+            {
+                double3 xformOp:translate = (0, 0, 0.3)
+            }
+        }
+
+        over "left_wheel"
+        {
+            vector3f physics:angularVelocity = (0, 0, 0)
+            vector3f physics:velocity = (0, 0, 0)
+        }
+
+        over "right_wheel"
+        {
+            vector3f physics:angularVelocity = (0, 0, 0)
+            vector3f physics:velocity = (0, 0, 0)
+        }
+
+        over "caster_material"
+        {
+            float physics:dynamicFriction = 0.3
+            float physics:staticFriction = 0.3
+        }
+    }
+
+    over "moving_obstacle_1"
+    {
+        def Cube "ppo_lidar_panel"
+        {
+            color3f[] primvars:displayColor = [(0.45, 0.55, 0.6)]
+            double size = 1
+            float3 xformOp:scale = (0.62, 0.42, 0.4)
+            double3 xformOp:translate = (0, 0, 0.3)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+}
+

@@ -1,0 +1,62 @@
+schema_version: 1
+map_mode: B
+control_hz: 10.0
+scene: scene/c_office_rgbd_v2.usd
+observation:
+  raw_rgb:
+    source: /World/jetbot/front_rgb
+    policy_input: false
+    purpose: recording_and_future_semantics
+  depth_history:
+    source: /World/jetbot/front_rgb
+    annotator: distance_to_image_plane
+    units: m
+    valid_range_m: [0.05, 12.0]
+    invalid_distance: 1.0
+    invalid_mask: 0.0
+    frames: 4
+    order: old_to_new
+    reset: fill_with_first_frame
+    model_layout: NTCHW_distance_and_validity
+    model_shape: [4, 2, 120, 160]
+    encoder: shared_cnn_frame_delta_gru
+    output_features: 64
+  lidar_history:
+    bins: 360
+    frames: 4
+    order: old_to_new
+    reset: fill_with_first_frame
+    empty_range_m: 12.0
+  state_size: 9
+  fused_input_features: 224
+  policy_features: 256
+action:
+  type: joint_velocity_target
+  order: [left_wheel_joint, right_wheel_joint]
+  units: rad/s
+  wheel_radius_m: 0.0335
+  wheel_track_m: 0.0934
+  range: [-8.0, 8.0]
+  max_reverse_mps: 0.15
+  allows_reverse: true
+success:
+  position_m: 0.03
+  yaw_deg: 2.0
+  stop_linear_mps: 0.01
+  stop_angular_rad_s: 0.02
+  hold_s: 0.5
+control_ownership:
+  exclusive_wheel_executor: true
+  legacy_cmd_vel_enabled: false
+  conflict_policy: stop_and_error
+stop_conditions:
+  - success_hold_complete
+  - collision
+  - task_timeout
+  - sensor_timeout
+  - nonfinite_observation
+  - nonfinite_action
+  - model_or_preprocessing_error
+stop_action:
+  left_wheel_rad_s: 0.0
+  right_wheel_rad_s: 0.0

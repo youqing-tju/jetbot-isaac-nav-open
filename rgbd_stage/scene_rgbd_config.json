@@ -1,0 +1,60 @@
+{
+  "version": "rgbd_v2.0",
+  "scene": "scene/c_office_rgbd_v2.usd",
+  "base_scene": "scene/c_office_rgb_v1.usd",
+  "robot": {
+    "prim": "/World/jetbot",
+    "start_xy": [3.2, -14.3],
+    "z": 0.12,
+    "physics_root_z": 0.04,
+    "yaw_deg": 180.0,
+    "radius_m": 0.12
+  },
+  "cart": {
+    "prim": "/World/moving_obstacle_1",
+    "lane_y": -10.56,
+    "start_x": 4.3,
+    "block_x": 1.11,
+    "exit_x": -2.9,
+    "speed_mps": 0.7,
+    "stop_s": 8.0,
+    "idle_s": 10.0,
+    "phase": 0.0
+  },
+  "camera": {
+    "prim": "/World/jetbot/front_rgb",
+    "parent_frame": "base_link",
+    "frame_id": "camera_optical_frame",
+    "link_frame": "camera_link",
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "color_format": "RGB8",
+    "focal_length_mm": 16.0,
+    "horizontal_aperture_mm": 20.955,
+    "vertical_aperture_mm": 15.716,
+    "clipping_range_m": [0.05, 200.0],
+    "mount_translation_m": [0.09, 0.0, 0.13],
+    "mount_pitch_deg": -5.0,
+    "intrinsics": {"fx": 488.66, "fy": 488.66, "cx": 320.0, "cy": 240.0},
+    "rgb_topic": "/camera/rgb",
+    "info_topic": "/camera/camera_info"
+  },
+  "depth": {
+    "annotator": "distance_to_image_plane",
+    "topic": "/camera/depth",
+    "encoding": "32FC1",
+    "units": "m",
+    "shape": [480, 640, 1],
+    "model_width": 160,
+    "model_height": 120,
+    "valid_range_m": [0.05, 12.0]
+  },
+  "lidar": {
+    "prim": "/World/jetbot/chassis/lidar/RPLIDAR_S2E",
+    "frame_id": "lidar_link",
+    "units": "m",
+    "height_m": 0.2
+  },
+  "ros": {"domain_id": 43, "rmw": "rmw_fastrtps_cpp", "use_sim_time": true}
+}

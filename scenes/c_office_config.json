@@ -1,0 +1,2763 @@
+{
+  "name": "C 环境：GRScenes 商业办公场景",
+  "source": "README.md §3 候选 C（GRScenes / InternUtopia，场景 ID MWF4WLIKTIFZIAABAAAAAEA8）",
+  "scene": "/home/admin/jetbot-isaac-nav/scenes/c_office_v1.usd",
+  "grscenes_root": "/opt/jetbot/GRScenes/commercial_scenes",
+  "grscenes_scene": "/opt/jetbot/GRScenes/commercial_scenes/scenes/MWF4WLIKTIFZIAABAAAAAEA8_usd/start_result_navigation.usd",
+  "grscenes_materials": "/opt/jetbot/GRScenes/commercial_scenes/Materials",
+  "isaacsim": "/opt/jetbot/isaacsim",
+  "jetbot_usd": "/opt/jetbot/assets/Assets/Isaac/4.5/Isaac/Robots/Jetbot/jetbot.usd",
+  "room": {
+    "units_in_scene": "cm",
+    "scale_to_m": 0.01,
+    "interior_x": [
+      -4.06,
+      6.33
+    ],
+    "interior_y": [
+      -18.79,
+      1.75
+    ],
+    "floor_z": 0.0,
+    "ceiling_z": 3.0
+  },
+  "robot": {
+    "prim": "/World/jetbot",
+    "start_xy": [
+      3.2,
+      -14.3
+    ],
+    "z": 0.12,
+    "yaw_deg": 98.4,
+    "goal_xy": [
+      1.6,
+      -3.46
+    ],
+    "radius_m": 0.12,
+    "max_linear_mps": 0.15,
+    "max_angular_rps": 0.8
+  },
+  "sensors": {
+    "lidar_prim": "/World/jetbot/chassis/lidar/RPLIDAR_S2E",
+    "lidar_model": "RPLIDAR_S2E",
+    "lidar_frame": "lidar_link",
+    "lidar_height_m": 0.2,
+    "scan_height_window_m": [
+      -0.05,
+      0.05
+    ],
+    "scan_range_m": [
+      0.05,
+      30.0
+    ],
+    "scan_bins": 360
+  },
+  "obstacle": {
+    "prim": "/World/moving_obstacle_1",
+    "model": "service_cart",
+    "size_xyz": [
+      0.62,
+      0.42,
+      0.96
+    ],
+    "behavior": "timeline",
+    "lane_y": -10.56,
+    "start_x": 4.3,
+    "block_x": 1.11,
+    "exit_x": -2.9,
+    "speed_mps": 0.7,
+    "stop_s": 8.0,
+    "idle_s": 10.0,
+    "base_z": 0.0,
+    "phase": 0.0,
+    "control_file": "/tmp/jetbot_c_obstacle_ctl.json",
+    "note": "推车从东侧进入中间通道，停在 (1.11,-10.56) 约 8 s（正对机器人路线），再驶离"
+  },
+  "collisions": {
+    "base_meshes": 105,
+    "furniture_boxes": 95,
+    "note": "GRScenes 原场景无碰撞；本环境为墙/地/天花加了 mesh 碰撞，家具用不可见包围盒碰撞。"
+  },
+  "topics": {
+    "clock": "/clock",
+    "odom": "/odom",
+    "tf": "/tf",
+    "point_cloud": "/point_cloud",
+    "scan": "/scan",
+    "cmd_vel": "/cmd_vel",
+    "map": "/map"
+  },
+  "ros": {
+    "domain_id": 43,
+    "rmw": "rmw_fastrtps_cpp",
+    "use_sim_time": true
+  },
+  "license_note": "GRScenes 数据 CC BY-NC-SA 4.0，仅项目内使用，禁止再分发。",
+  "scene_lite": "/home/admin/jetbot-isaac-nav/scenes/c_office_lite.usd",
+  "route": [
+    [
+      3.2,
+      -14.3
+    ],
+    [
+      1.11,
+      -14.3
+    ],
+    [
+      1.11,
+      -10.56
+    ],
+    [
+      1.55,
+      -9.6
+    ],
+    [
+      1.55,
+      -8.1
+    ],
+    [
+      1.11,
+      -7.06
+    ],
+    [
+      0.75,
+      -6.2
+    ],
+    [
+      0.75,
+      -4.3
+    ],
+    [
+      1.11,
+      -3.46
+    ],
+    [
+      1.6,
+      -3.46
+    ]
+  ],
+  "removed_chairs": [
+    {
+      "name": "model_d3472f9fe3cae3a4642f484951f9448b_0",
+      "category": "chair",
+      "xy": [
+        -0.939,
+        -10.746
+      ]
+    },
+    {
+      "name": "model_e3b3e718c5dfcebda516f6785858568c_0",
+      "category": "chair",
+      "xy": [
+        2.353,
+        -14.241
+      ]
+    },
+    {
+      "name": "model_4e70aae3d841539194f807ed746e174c_0",
+      "category": "chair",
+      "xy": [
+        -0.545,
+        -9.991
+      ]
+    },
+    {
+      "name": "model_88df5290f6c3b038cbfd3b810f74cb38_0",
+      "category": "chair",
+      "xy": [
+        0.57,
+        -10.322
+      ]
+    },
+    {
+      "name": "model_156796d876681e0384d005ae29fa9bdb_0",
+      "category": "chair",
+      "xy": [
+        2.713,
+        -9.991
+      ]
+    },
+    {
+      "name": "model_62a2b7c681df413b372cbc91d216b3cf_0",
+      "category": "chair",
+      "xy": [
+        -1.506,
+        -14.609
+      ]
+    },
+    {
+      "name": "model_2ce92a6d24dd0bbe97f8e1930e0e7ad8_0",
+      "category": "chair",
+      "xy": [
+        -0.422,
+        -14.509
+      ]
+    },
+    {
+      "name": "model_c12d62499382cbc09db196f3d702a1d3_0",
+      "category": "chair",
+      "xy": [
+        0.532,
+        -14.251
+      ]
+    },
+    {
+      "name": "model_d61bdc65736d81e7b8ae26eb3f8051f9_0",
+      "category": "chair",
+      "xy": [
+        1.477,
+        -14.609
+      ]
+    },
+    {
+      "name": "model_fcc4f1d49c8a2426a2a078d9fe1bce66_0",
+      "category": "chair",
+      "xy": [
+        3.15,
+        -13.696
+      ]
+    },
+    {
+      "name": "model_af920207cc2e7156303e3d8ae08596c6_0",
+      "category": "chair",
+      "xy": [
+        -1.992,
+        -9.991
+      ]
+    }
+  ],
+  "removed_furniture": [
+    {
+      "name": "model_96550c21fb937808d38820f86cd26224_0",
+      "category": "table",
+      "xy": [
+        1.111,
+        -8.862
+      ]
+    },
+    {
+      "name": "model_ddd449a252407545a759d9bbef3b0214_0",
+      "category": "table",
+      "xy": [
+        1.111,
+        -12.263
+      ]
+    },
+    {
+      "name": "model_dbeb619217faf7bafc2168ca9320044c_0",
+      "category": "table",
+      "xy": [
+        1.111,
+        -5.262
+      ]
+    },
+    {
+      "name": "model_6b2842287264c96523b85ca24af92100_0",
+      "category": "light",
+      "xy": [
+        0.348,
+        -12.271
+      ]
+    },
+    {
+      "name": "model_e9cc01a4c2f764aae17ad2dc113eaa93_0",
+      "category": "light",
+      "xy": [
+        0.348,
+        -8.878
+      ]
+    },
+    {
+      "name": "model_fdcb2b0542d3c7ed1dbe67fcdc0f5c7a_0",
+      "category": "light",
+      "xy": [
+        0.348,
+        -5.234
+      ]
+    },
+    {
+      "name": "model_9351a5e1a6a6e4b0ab8fad22454b2b04_0",
+      "category": "other",
+      "xy": [
+        0.492,
+        -9.439
+      ]
+    },
+    {
+      "name": "model_2a2bafa87f86a1e02002220fc434c27b_0",
+      "category": "other",
+      "xy": [
+        1.811,
+        -8.644
+      ]
+    },
+    {
+      "name": "model_0d40cd8d3caae4a5408845b4c2408408_0",
+      "category": "other",
+      "xy": [
+        1.721,
+        -8.644
+      ]
+    },
+    {
+      "name": "model_72293c6a9c811b00331b765d4f990702_0",
+      "category": "other",
+      "xy": [
+        1.632,
+        -8.644
+      ]
+    },
+    {
+      "name": "model_7c73e4570a75892d388a04570981aa4a_0",
+      "category": "other",
+      "xy": [
+        0.652,
+        -5.682
+      ]
+    },
+    {
+      "name": "model_36439c593237a87bf8096fdea418b902_0",
+      "category": "other",
+      "xy": [
+        0.579,
+        -5.682
+      ]
+    },
+    {
+      "name": "model_bbb8b27f33fab50163d8ec660af88e55_0",
+      "category": "other",
+      "xy": [
+        0.504,
+        -5.682
+      ]
+    },
+    {
+      "name": "model_7af52035cb44b46b822e14c4587b2696_0",
+      "category": "other",
+      "xy": [
+        1.711,
+        -11.993
+      ]
+    },
+    {
+      "name": "model_1f9d8a2a8cf521139ca65678f6c595ef_0",
+      "category": "other",
+      "xy": [
+        1.718,
+        -11.995
+      ]
+    },
+    {
+      "name": "model_eff6d28dedb9876c54cba26d9e8e0369_0",
+      "category": "other",
+      "xy": [
+        1.718,
+        -11.998
+      ]
+    },
+    {
+      "name": "model_f018f1a4003698bdac8ec91eda8b9a1d_0",
+      "category": "other",
+      "xy": [
+        0.683,
+        -5.107
+      ]
+    },
+    {
+      "name": "model_594ad846bf7d1d5e6120d658140a9f28_0",
+      "category": "other",
+      "xy": [
+        0.525,
+        -9.074
+      ]
+    },
+    {
+      "name": "model_5eb6b2d6aa95356e2415bb88f34a2340_0",
+      "category": "other",
+      "xy": [
+        0.565,
+        -9.094
+      ]
+    },
+    {
+      "name": "model_4da487ffa2dc43c6a30fdb86880de01c_0",
+      "category": "other",
+      "xy": [
+        0.567,
+        -9.06
+      ]
+    },
+    {
+      "name": "model_2d09a36138459ab3554229d2de659347_0",
+      "category": "other",
+      "xy": [
+        0.567,
+        -9.032
+      ]
+    },
+    {
+      "name": "model_71a44184fbf47e95093a91226ba1fb9f_0",
+      "category": "other",
+      "xy": [
+        0.57,
+        -9.036
+      ]
+    },
+    {
+      "name": "model_15ec1c06624d2bb11712128d8cd6c7e5_0",
+      "category": "other",
+      "xy": [
+        0.568,
+        -9.021
+      ]
+    },
+    {
+      "name": "model_05014914446fddb5af869ead32e029b7_0",
+      "category": "other",
+      "xy": [
+        0.578,
+        -9.026
+      ]
+    },
+    {
+      "name": "model_ffe4b2ca3b6f8a19dd030ffe4d0757a8_0",
+      "category": "other",
+      "xy": [
+        0.577,
+        -9.029
+      ]
+    },
+    {
+      "name": "model_acd6cd0aa7cc47a101d447ca957d777b_0",
+      "category": "other",
+      "xy": [
+        0.575,
+        -9.036
+      ]
+    },
+    {
+      "name": "model_13d83f07edcc24413c4cdda6c6fb77b5_0",
+      "category": "other",
+      "xy": [
+        0.563,
+        -9.035
+      ]
+    },
+    {
+      "name": "model_a165150b42586130643c8ae52cc5f2d3_0",
+      "category": "other",
+      "xy": [
+        0.562,
+        -9.034
+      ]
+    },
+    {
+      "name": "model_dad438ba540a38fc8ce90d66e8731443_0",
+      "category": "other",
+      "xy": [
+        0.57,
+        -9.034
+      ]
+    },
+    {
+      "name": "model_20ab72b080c0a7ed67430fa7330b1878_0",
+      "category": "other",
+      "xy": [
+        0.564,
+        -9.038
+      ]
+    },
+    {
+      "name": "model_5b34f8277fa1828f5eab5dcbbb38307d_0",
+      "category": "other",
+      "xy": [
+        0.563,
+        -9.039
+      ]
+    },
+    {
+      "name": "model_8c0afc3899b568debecc01f610b88b2b_0",
+      "category": "other",
+      "xy": [
+        0.561,
+        -9.041
+      ]
+    },
+    {
+      "name": "model_482bdde2b5854007b6f981638abea91b_0",
+      "category": "other",
+      "xy": [
+        0.569,
+        -9.043
+      ]
+    },
+    {
+      "name": "model_9f178d4254d334c8fb70adc68cdd8e7a_0",
+      "category": "other",
+      "xy": [
+        0.577,
+        -9.039
+      ]
+    },
+    {
+      "name": "model_62e2ee3234e256f1230a5447f8ac02f9_0",
+      "category": "other",
+      "xy": [
+        0.558,
+        -9.036
+      ]
+    },
+    {
+      "name": "model_4c382e32d8cba37717b348d044d6cfd3_0",
+      "category": "other",
+      "xy": [
+        0.552,
+        -9.033
+      ]
+    },
+    {
+      "name": "model_0414eff86b1e241966be89247da6a262_0",
+      "category": "other",
+      "xy": [
+        0.569,
+        -9.029
+      ]
+    },
+    {
+      "name": "model_a2bb3e78b1ca2da481bbf299af38dff5_0",
+      "category": "other",
+      "xy": [
+        0.569,
+        -9.06
+      ]
+    },
+    {
+      "name": "model_5951d6278ee164e852e35ba81b9d9f92_0",
+      "category": "other",
+      "xy": [
+        0.573,
+        -9.054
+      ]
+    },
+    {
+      "name": "model_f127e68ecf4885c85aee87d8fdb42e4c_0",
+      "category": "other",
+      "xy": [
+        0.563,
+        -9.049
+      ]
+    },
+    {
+      "name": "model_140592338b254cad81e84a933c9262c4_0",
+      "category": "other",
+      "xy": [
+        0.576,
+        -9.048
+      ]
+    },
+    {
+      "name": "model_4d4bcf4bbcbab6c995baa60352e94750_0",
+      "category": "other",
+      "xy": [
+        0.564,
+        -9.051
+      ]
+    },
+    {
+      "name": "model_861f6d1c0b2d6bc6b8f57e5556b4a753_0",
+      "category": "other",
+      "xy": [
+        0.573,
+        -9.06
+      ]
+    },
+    {
+      "name": "model_d599c744d0a8241d17f6f3ce16205e47_0",
+      "category": "other",
+      "xy": [
+        0.518,
+        -9.051
+      ]
+    },
+    {
+      "name": "model_45cb0663e54a045f70cb5e3abf94f216_0",
+      "category": "other",
+      "xy": [
+        0.298,
+        -11.979
+      ]
+    },
+    {
+      "name": "model_acc5117d3a3b5a99d482c8e4cd4f3e74_0",
+      "category": "other",
+      "xy": [
+        0.312,
+        -11.968
+      ]
+    },
+    {
+      "name": "model_34ee370da46988bd27a6d21aec4e1d06_0",
+      "category": "other",
+      "xy": [
+        1.624,
+        -9.021
+      ]
+    },
+    {
+      "name": "model_382ab4f04f65d14a16a23845a12aa954_0",
+      "category": "other",
+      "xy": [
+        0.332,
+        -8.617
+      ]
+    },
+    {
+      "name": "model_bae160ac46b9a11e3feda1819851277e_0",
+      "category": "other",
+      "xy": [
+        0.345,
+        -8.606
+      ]
+    },
+    {
+      "name": "model_3d4261b1b6e50ff1551079cbe8ada53a_0",
+      "category": "other",
+      "xy": [
+        0.511,
+        -5.444
+      ]
+    },
+    {
+      "name": "model_256f8fe156160df9565b7f428c6c3736_0",
+      "category": "other",
+      "xy": [
+        0.55,
+        -5.464
+      ]
+    },
+    {
+      "name": "model_6cb0f9aae7e443f285a83afa20a47428_0",
+      "category": "other",
+      "xy": [
+        0.553,
+        -5.429
+      ]
+    },
+    {
+      "name": "model_a4af3209357f4c51c700a361ffbd9fbd_0",
+      "category": "other",
+      "xy": [
+        0.552,
+        -5.402
+      ]
+    },
+    {
+      "name": "model_7d78341d585a0964fec21f435632a2bf_0",
+      "category": "other",
+      "xy": [
+        0.556,
+        -5.405
+      ]
+    },
+    {
+      "name": "model_1a10e0f3405c294eb439603b91f414c2_0",
+      "category": "other",
+      "xy": [
+        0.553,
+        -5.391
+      ]
+    },
+    {
+      "name": "model_6d3c406ccb6eaac650d5498e6a707c08_0",
+      "category": "other",
+      "xy": [
+        0.564,
+        -5.396
+      ]
+    },
+    {
+      "name": "model_de0fea48f5b5e14b0f749d3fd5410650_0",
+      "category": "other",
+      "xy": [
+        0.562,
+        -5.399
+      ]
+    },
+    {
+      "name": "model_869da8e25f9798c6bb5c28d10308a70d_0",
+      "category": "other",
+      "xy": [
+        0.56,
+        -5.406
+      ]
+    },
+    {
+      "name": "model_5c71f91cfb5f163bb509738aa5fe217b_0",
+      "category": "other",
+      "xy": [
+        0.548,
+        -5.405
+      ]
+    },
+    {
+      "name": "model_6111546d5dbfff1a4359509928855870_0",
+      "category": "other",
+      "xy": [
+        0.547,
+        -5.404
+      ]
+    },
+    {
+      "name": "model_558bd1094b54d72c3fb7310d92f34ac9_0",
+      "category": "other",
+      "xy": [
+        0.555,
+        -5.403
+      ]
+    },
+    {
+      "name": "model_8214e01cb470c4190ab3cd6c92972379_0",
+      "category": "other",
+      "xy": [
+        0.55,
+        -5.407
+      ]
+    },
+    {
+      "name": "model_af99677e2799baac0411b1a617092f85_0",
+      "category": "other",
+      "xy": [
+        0.549,
+        -5.408
+      ]
+    },
+    {
+      "name": "model_3a22ff66ad1d3e86d1b856200ad494a4_0",
+      "category": "other",
+      "xy": [
+        0.546,
+        -5.411
+      ]
+    },
+    {
+      "name": "model_523e684d2dcaad1eb10f03f1109f4cf5_0",
+      "category": "other",
+      "xy": [
+        0.554,
+        -5.412
+      ]
+    },
+    {
+      "name": "model_575b0861eb50d978e4b863e919c9f328_0",
+      "category": "other",
+      "xy": [
+        0.563,
+        -5.409
+      ]
+    },
+    {
+      "name": "model_17caf0f4890630ec9d53b84eeac29199_0",
+      "category": "other",
+      "xy": [
+        0.544,
+        -5.405
+      ]
+    },
+    {
+      "name": "model_6b21ceacbf7abf58610acc9f06437296_0",
+      "category": "other",
+      "xy": [
+        0.538,
+        -5.402
+      ]
+    },
+    {
+      "name": "model_bc8ba4429889d7ed232ddd1716ec58fe_0",
+      "category": "other",
+      "xy": [
+        0.555,
+        -5.398
+      ]
+    },
+    {
+      "name": "model_4cf5bbff75d565ba18736fa07f1fc1bf_0",
+      "category": "other",
+      "xy": [
+        0.554,
+        -5.429
+      ]
+    },
+    {
+      "name": "model_bf642e6a47bd78b13634d7820820db20_0",
+      "category": "other",
+      "xy": [
+        0.558,
+        -5.423
+      ]
+    },
+    {
+      "name": "model_9b80ab0f93245cdb7497d6606c680115_0",
+      "category": "other",
+      "xy": [
+        0.549,
+        -5.419
+      ]
+    },
+    {
+      "name": "model_258d5a4708f4bedf807c02a47858185a_0",
+      "category": "other",
+      "xy": [
+        0.561,
+        -5.417
+      ]
+    },
+    {
+      "name": "model_fb1bd9acdddc2de537bacfb669b7d122_0",
+      "category": "other",
+      "xy": [
+        0.55,
+        -5.42
+      ]
+    },
+    {
+      "name": "model_ade5cb19bd647d1de23b55c341f95c34_0",
+      "category": "other",
+      "xy": [
+        0.559,
+        -5.429
+      ]
+    },
+    {
+      "name": "model_0ad5beb7cf8f5c8b09248a5f34852239_0",
+      "category": "other",
+      "xy": [
+        0.503,
+        -5.42
+      ]
+    },
+    {
+      "name": "model_ceba184bf1c178fb78a710454e22c19e_0",
+      "category": "other",
+      "xy": [
+        1.609,
+        -5.391
+      ]
+    },
+    {
+      "name": "model_b086838a4a233c4f2c4b7bbaae3a113f_0",
+      "category": "other",
+      "xy": [
+        0.511,
+        -12.45
+      ]
+    },
+    {
+      "name": "model_1038d888dfa7631619110ae8a2328423_0",
+      "category": "other",
+      "xy": [
+        0.55,
+        -12.47
+      ]
+    },
+    {
+      "name": "model_73b0812fc25b91e7bb79b0a60fe6775e_0",
+      "category": "other",
+      "xy": [
+        0.553,
+        -12.435
+      ]
+    },
+    {
+      "name": "model_b466f294dac87e4f08fc0d6b24b9238c_0",
+      "category": "other",
+      "xy": [
+        0.552,
+        -12.408
+      ]
+    },
+    {
+      "name": "model_2c5f2d1aba839c4c557f1445fbfcef7f_0",
+      "category": "other",
+      "xy": [
+        0.556,
+        -12.412
+      ]
+    },
+    {
+      "name": "model_45195c4fadd24c95bbf350a1b86450bb_0",
+      "category": "other",
+      "xy": [
+        0.553,
+        -12.397
+      ]
+    },
+    {
+      "name": "model_e968494c5f33cb64ee6ed60d5c1f0adc_0",
+      "category": "other",
+      "xy": [
+        0.564,
+        -12.402
+      ]
+    },
+    {
+      "name": "model_8a599aef6de56ddc8ab1a9bd354d6370_0",
+      "category": "other",
+      "xy": [
+        0.562,
+        -12.405
+      ]
+    },
+    {
+      "name": "model_2d9f12d77652d3267aa17b48ba0ede2e_0",
+      "category": "other",
+      "xy": [
+        0.56,
+        -12.412
+      ]
+    },
+    {
+      "name": "model_5e5ee179293162cdb7435ddaaf2be245_0",
+      "category": "other",
+      "xy": [
+        0.548,
+        -12.411
+      ]
+    },
+    {
+      "name": "model_e27de1373d8dfe23bc8f36d40c382110_0",
+      "category": "other",
+      "xy": [
+        0.547,
+        -12.41
+      ]
+    },
+    {
+      "name": "model_ed3d85713abfcd537d74401c21f93489_0",
+      "category": "other",
+      "xy": [
+        0.555,
+        -12.409
+      ]
+    },
+    {
+      "name": "model_11a659fa46afdb93b1413da2f378e125_0",
+      "category": "other",
+      "xy": [
+        0.55,
+        -12.413
+      ]
+    },
+    {
+      "name": "model_9a2ad118a8bc51e662587e6a67d67205_0",
+      "category": "other",
+      "xy": [
+        0.549,
+        -12.414
+      ]
+    },
+    {
+      "name": "model_e3fd3772965302e4dba227666698dca9_0",
+      "category": "other",
+      "xy": [
+        0.546,
+        -12.417
+      ]
+    },
+    {
+      "name": "model_1f9cfc3438820bfdf2afd39bbc3f8f0c_0",
+      "category": "other",
+      "xy": [
+        0.554,
+        -12.418
+      ]
+    },
+    {
+      "name": "model_4d962f0c39842afbe5ce7c435912e663_0",
+      "category": "other",
+      "xy": [
+        0.563,
+        -12.415
+      ]
+    },
+    {
+      "name": "model_363346753823f8d00966413ab3f105ab_0",
+      "category": "other",
+      "xy": [
+        0.544,
+        -12.412
+      ]
+    },
+    {
+      "name": "model_7f231898aea4903d24bfadcd5d41cf0d_0",
+      "category": "other",
+      "xy": [
+        0.538,
+        -12.408
+      ]
+    },
+    {
+      "name": "model_e0e025840302729c3e550e0d6a8c41f5_0",
+      "category": "other",
+      "xy": [
+        0.555,
+        -12.404
+      ]
+    },
+    {
+      "name": "model_25b765b1cc5fbd4e98a84e37717be79d_0",
+      "category": "other",
+      "xy": [
+        0.554,
+        -12.435
+      ]
+    },
+    {
+      "name": "model_d99b8d6adf1ae551020e36550561739d_0",
+      "category": "other",
+      "xy": [
+        0.558,
+        -12.429
+      ]
+    },
+    {
+      "name": "model_bd7c0c510be91014e03d3afe3d613ae2_0",
+      "category": "other",
+      "xy": [
+        0.549,
+        -12.425
+      ]
+    },
+    {
+      "name": "model_3c351e09c74d1c1b951ddc0383168e74_0",
+      "category": "other",
+      "xy": [
+        0.561,
+        -12.423
+      ]
+    },
+    {
+      "name": "model_baa137917b74df8681a33fc05d2600e7_0",
+      "category": "other",
+      "xy": [
+        0.55,
+        -12.427
+      ]
+    },
+    {
+      "name": "model_5137a16e74661c207ecb824cb18b6e33_0",
+      "category": "other",
+      "xy": [
+        0.559,
+        -12.435
+      ]
+    },
+    {
+      "name": "model_1012c3d055c2ec6a825c1c9e5ff628b6_0",
+      "category": "other",
+      "xy": [
+        0.503,
+        -12.426
+      ]
+    },
+    {
+      "name": "model_739d87fa3c3fc566f9dc596f07e0a990_0",
+      "category": "other",
+      "xy": [
+        1.609,
+        -12.397
+      ]
+    },
+    {
+      "name": "model_6442cf237c7ef845bbff1d440e485c07_0",
+      "category": "other",
+      "xy": [
+        1.462,
+        -8.444
+      ]
+    },
+    {
+      "name": "model_35cf926b2ea4bf2496b347d74cd063e6_0",
+      "category": "other",
+      "xy": [
+        1.423,
+        -8.424
+      ]
+    },
+    {
+      "name": "model_26f95eabb6bcbea08f2ad241cda3f20b_0",
+      "category": "other",
+      "xy": [
+        1.42,
+        -8.458
+      ]
+    },
+    {
+      "name": "model_c73d9789a5936d29cfd08ff3408b3801_0",
+      "category": "other",
+      "xy": [
+        1.421,
+        -8.486
+      ]
+    },
+    {
+      "name": "model_efe016d1c51685446aa5225b84a109b8_0",
+      "category": "other",
+      "xy": [
+        1.417,
+        -8.482
+      ]
+    },
+    {
+      "name": "model_aa23d767175e759e8b6a609651817763_0",
+      "category": "other",
+      "xy": [
+        1.419,
+        -8.497
+      ]
+    },
+    {
+      "name": "model_b97b5f20890311a29094ab793a72cabd_0",
+      "category": "other",
+      "xy": [
+        1.409,
+        -8.492
+      ]
+    },
+    {
+      "name": "model_55d865a262c0dfdbf385010abe4a5182_0",
+      "category": "other",
+      "xy": [
+        1.411,
+        -8.489
+      ]
+    },
+    {
+      "name": "model_7bd87da585015db1965638959e10fb3b_0",
+      "category": "other",
+      "xy": [
+        1.412,
+        -8.481
+      ]
+    },
+    {
+      "name": "model_3b7493d1f6222514b0100b8d59777f24_0",
+      "category": "other",
+      "xy": [
+        1.425,
+        -8.482
+      ]
+    },
+    {
+      "name": "model_152cd818321468a4f16328d5ee589247_0",
+      "category": "other",
+      "xy": [
+        1.426,
+        -8.484
+      ]
+    },
+    {
+      "name": "model_9028a75060c9077788a7e5315c2d3411_0",
+      "category": "other",
+      "xy": [
+        1.417,
+        -8.484
+      ]
+    },
+    {
+      "name": "model_dac73ac56714398dff04762280624242_0",
+      "category": "other",
+      "xy": [
+        1.423,
+        -8.48
+      ]
+    },
+    {
+      "name": "model_001e6abba97fb45068c12e66891de0d9_0",
+      "category": "other",
+      "xy": [
+        1.424,
+        -8.479
+      ]
+    },
+    {
+      "name": "model_6a3add3bd28f3e6ff4cddd2bc35019d5_0",
+      "category": "other",
+      "xy": [
+        1.427,
+        -8.477
+      ]
+    },
+    {
+      "name": "model_8461aa67a3cc82f004b89c67693c8da5_0",
+      "category": "other",
+      "xy": [
+        1.418,
+        -8.475
+      ]
+    },
+    {
+      "name": "model_4413155240a4ce5cb2b00582b5423e4a_0",
+      "category": "other",
+      "xy": [
+        1.41,
+        -8.479
+      ]
+    },
+    {
+      "name": "model_b86fe05c700f36a61c083d5398b60c7c_0",
+      "category": "other",
+      "xy": [
+        1.429,
+        -8.482
+      ]
+    },
+    {
+      "name": "model_e9d6e956e84ce5a3918141006881719e_0",
+      "category": "other",
+      "xy": [
+        1.435,
+        -8.485
+      ]
+    },
+    {
+      "name": "model_965fbb7694e684e4fdfbf161c921e84f_0",
+      "category": "other",
+      "xy": [
+        1.418,
+        -8.489
+      ]
+    },
+    {
+      "name": "model_affa3982d83507ef83ebec8f745b7a8d_0",
+      "category": "other",
+      "xy": [
+        1.419,
+        -8.458
+      ]
+    },
+    {
+      "name": "model_b7721ec6731449b53bf8dbbab798d910_0",
+      "category": "other",
+      "xy": [
+        1.415,
+        -8.464
+      ]
+    },
+    {
+      "name": "model_ba7b8fc3ac15b445ddd533cb21e462bc_0",
+      "category": "other",
+      "xy": [
+        1.424,
+        -8.469
+      ]
+    },
+    {
+      "name": "model_3d6079a3b62242e78fbac7b6a4ece4c3_0",
+      "category": "other",
+      "xy": [
+        1.411,
+        -8.47
+      ]
+    },
+    {
+      "name": "model_e24f93d19b9cbc8fc9b3ba74bea264d0_0",
+      "category": "other",
+      "xy": [
+        1.423,
+        -8.467
+      ]
+    },
+    {
+      "name": "model_8bfa9f96b5c930efd0e52c5c63ee56e3_0",
+      "category": "other",
+      "xy": [
+        1.414,
+        -8.458
+      ]
+    },
+    {
+      "name": "model_257d58aff8177df3d302554392da99c1_0",
+      "category": "other",
+      "xy": [
+        1.469,
+        -8.467
+      ]
+    },
+    {
+      "name": "model_014bcadc54e4145abb8669a7a3ec7132_0",
+      "category": "other",
+      "xy": [
+        0.683,
+        -8.687
+      ]
+    },
+    {
+      "name": "model_6ae379b6bc88df7d3762bc777771d440_0",
+      "category": "other",
+      "xy": [
+        0.683,
+        -12.099
+      ]
+    },
+    {
+      "name": "model_6aebcbffcab1972659c7d53f1761d918_0",
+      "category": "pen",
+      "xy": [
+        0.71,
+        -5.075
+      ]
+    },
+    {
+      "name": "model_957aa8eb65dd00f53bb0d4baf4aa0005_0",
+      "category": "pen",
+      "xy": [
+        0.696,
+        -5.105
+      ]
+    },
+    {
+      "name": "model_d0609d72ac493cf9a86e69a798b8e3e6_0",
+      "category": "pen",
+      "xy": [
+        0.713,
+        -5.106
+      ]
+    },
+    {
+      "name": "model_30f14a4243a3bd381011d15d14e4d8b9_0",
+      "category": "pen",
+      "xy": [
+        0.673,
+        -5.074
+      ]
+    },
+    {
+      "name": "model_954dad114c84a3443866bc42e4bcf800_0",
+      "category": "pen",
+      "xy": [
+        0.693,
+        -5.074
+      ]
+    },
+    {
+      "name": "model_d4bcffabd2874d09b4d613b021d1ca16_0",
+      "category": "pen",
+      "xy": [
+        0.653,
+        -5.07
+      ]
+    },
+    {
+      "name": "model_4858966fdfc2a11d43cd9d1ca9bb9af5_0",
+      "category": "pen",
+      "xy": [
+        0.687,
+        -5.112
+      ]
+    },
+    {
+      "name": "model_6a0875b42a4b4f10d28550a40f7f595b_0",
+      "category": "pen",
+      "xy": [
+        0.648,
+        -5.081
+      ]
+    },
+    {
+      "name": "model_019608dac26a61ca318c6b84d3a36a80_0",
+      "category": "pen",
+      "xy": [
+        0.656,
+        -5.095
+      ]
+    },
+    {
+      "name": "model_e9b5d729e6412bdb1d35aee853e42b3c_0",
+      "category": "pen",
+      "xy": [
+        0.664,
+        -5.112
+      ]
+    },
+    {
+      "name": "model_5046299efeb7c9ffb770be543cb3dce7_0",
+      "category": "pen",
+      "xy": [
+        0.654,
+        -5.108
+      ]
+    },
+    {
+      "name": "model_7aacc4c1cea2299e33045fd9e0577159_0",
+      "category": "pen",
+      "xy": [
+        0.647,
+        -5.09
+      ]
+    },
+    {
+      "name": "model_da4d68a552d0d7f53b6f5fe612168867_0",
+      "category": "pen",
+      "xy": [
+        0.648,
+        -5.103
+      ]
+    },
+    {
+      "name": "model_1893ca1228b28c06e7b737322afc0cae_0",
+      "category": "pen",
+      "xy": [
+        0.538,
+        -9.065
+      ]
+    },
+    {
+      "name": "model_b9af3da6981d87f7f7843cd5fc779534_0",
+      "category": "pen",
+      "xy": [
+        0.499,
+        -9.058
+      ]
+    },
+    {
+      "name": "model_b5536d830f54d1952fb4b0dcbee80f51_0",
+      "category": "pen",
+      "xy": [
+        0.502,
+        -9.027
+      ]
+    },
+    {
+      "name": "model_4237570d907f7caffb6618f9f3db121a_0",
+      "category": "pen",
+      "xy": [
+        0.503,
+        -9.038
+      ]
+    },
+    {
+      "name": "model_75266fe08f7c0993c884393b923dd1c4_0",
+      "category": "pen",
+      "xy": [
+        0.533,
+        -9.031
+      ]
+    },
+    {
+      "name": "model_7d18ee9a6bbee2c615f3457962275991_0",
+      "category": "pen",
+      "xy": [
+        0.524,
+        -9.027
+      ]
+    },
+    {
+      "name": "model_a24a41d7108317bf29fdb23a8b17c0ee_0",
+      "category": "pen",
+      "xy": [
+        1.597,
+        -9.053
+      ]
+    },
+    {
+      "name": "model_2415fe31fccae1f09bbb8a8fa5abcde5_0",
+      "category": "pen",
+      "xy": [
+        1.611,
+        -9.023
+      ]
+    },
+    {
+      "name": "model_b7aa37a7b9eca333858d3510a5fc32ef_0",
+      "category": "pen",
+      "xy": [
+        1.594,
+        -9.022
+      ]
+    },
+    {
+      "name": "model_37509e1888bc536de019ccf55a369b21_0",
+      "category": "pen",
+      "xy": [
+        1.634,
+        -9.054
+      ]
+    },
+    {
+      "name": "model_d09922619f833d48b84babc4cbc876a3_0",
+      "category": "pen",
+      "xy": [
+        1.614,
+        -9.055
+      ]
+    },
+    {
+      "name": "model_3e8c9b847fa57eebe025ba69684d98ef_0",
+      "category": "pen",
+      "xy": [
+        1.653,
+        -9.058
+      ]
+    },
+    {
+      "name": "model_b14610a40ac2bf2f96b7648043d916f1_0",
+      "category": "pen",
+      "xy": [
+        1.62,
+        -9.017
+      ]
+    },
+    {
+      "name": "model_29d0bad06a3d168d4c08e96fe6d13084_0",
+      "category": "pen",
+      "xy": [
+        1.659,
+        -9.047
+      ]
+    },
+    {
+      "name": "model_7bdc43be3863410872fadf0264235f79_0",
+      "category": "pen",
+      "xy": [
+        1.651,
+        -9.033
+      ]
+    },
+    {
+      "name": "model_7a00d643912620ce484912098066e7b4_0",
+      "category": "pen",
+      "xy": [
+        1.643,
+        -9.016
+      ]
+    },
+    {
+      "name": "model_01685d845dc4389091963767741cc035_0",
+      "category": "pen",
+      "xy": [
+        1.653,
+        -9.02
+      ]
+    },
+    {
+      "name": "model_001cef30dd89cef1955483e24d8ccd50_0",
+      "category": "pen",
+      "xy": [
+        1.659,
+        -9.038
+      ]
+    },
+    {
+      "name": "model_ce4a05dab018e8c79fcb2c7fb1b663f6_0",
+      "category": "pen",
+      "xy": [
+        1.659,
+        -9.025
+      ]
+    },
+    {
+      "name": "model_ed0834b594f74ecf98e7d6a650fa9ef9_0",
+      "category": "pen",
+      "xy": [
+        0.523,
+        -5.434
+      ]
+    },
+    {
+      "name": "model_aaad44eff1ef080fe79899e465a5876d_0",
+      "category": "pen",
+      "xy": [
+        0.484,
+        -5.427
+      ]
+    },
+    {
+      "name": "model_1b3467690c559dca62fad069221e5a58_0",
+      "category": "pen",
+      "xy": [
+        0.488,
+        -5.396
+      ]
+    },
+    {
+      "name": "model_201c66ba7444dea0d8a87ebf7f5baa57_0",
+      "category": "pen",
+      "xy": [
+        0.488,
+        -5.408
+      ]
+    },
+    {
+      "name": "model_0c2a4c98dbe7bd68b3ef25a5970e4d05_0",
+      "category": "pen",
+      "xy": [
+        0.519,
+        -5.4
+      ]
+    },
+    {
+      "name": "model_870a439dc06798d2d096d283f3c574a0_0",
+      "category": "pen",
+      "xy": [
+        0.509,
+        -5.396
+      ]
+    },
+    {
+      "name": "model_10ab29c08edafe1fdceb69d2a456d5bc_0",
+      "category": "pen",
+      "xy": [
+        1.582,
+        -5.423
+      ]
+    },
+    {
+      "name": "model_ad790ed4c3f5bb7e9fe47af9c50c344c_0",
+      "category": "pen",
+      "xy": [
+        1.597,
+        -5.392
+      ]
+    },
+    {
+      "name": "model_c9da6111e502072c095d6332e4ff6c3d_0",
+      "category": "pen",
+      "xy": [
+        1.579,
+        -5.392
+      ]
+    },
+    {
+      "name": "model_244986098acac4f61f14f99ca8d34c51_0",
+      "category": "pen",
+      "xy": [
+        1.619,
+        -5.423
+      ]
+    },
+    {
+      "name": "model_2f073b5c1437ff0f911b0e6c6690a63f_0",
+      "category": "pen",
+      "xy": [
+        1.599,
+        -5.424
+      ]
+    },
+    {
+      "name": "model_fd4e984ef23a6e34c512c1a550044be4_0",
+      "category": "pen",
+      "xy": [
+        1.639,
+        -5.427
+      ]
+    },
+    {
+      "name": "model_80b7547816ea3905c668194006cab221_0",
+      "category": "pen",
+      "xy": [
+        1.605,
+        -5.386
+      ]
+    },
+    {
+      "name": "model_177ab35937f8dddec95a0ea868e1ed5a_0",
+      "category": "pen",
+      "xy": [
+        1.645,
+        -5.417
+      ]
+    },
+    {
+      "name": "model_7f38c1d6f48a26a1f21831738d1a9731_0",
+      "category": "pen",
+      "xy": [
+        1.636,
+        -5.402
+      ]
+    },
+    {
+      "name": "model_22689be4f770393904d7b99bfedd8a08_0",
+      "category": "pen",
+      "xy": [
+        1.628,
+        -5.386
+      ]
+    },
+    {
+      "name": "model_6b6eff2d665de30f7639daa57647e330_0",
+      "category": "pen",
+      "xy": [
+        1.638,
+        -5.389
+      ]
+    },
+    {
+      "name": "model_5fe25f0794c5b134ad2b58e6e50eaff0_0",
+      "category": "pen",
+      "xy": [
+        1.645,
+        -5.407
+      ]
+    },
+    {
+      "name": "model_137cd3efbf214e8951aaf588e9b937e2_0",
+      "category": "pen",
+      "xy": [
+        1.644,
+        -5.394
+      ]
+    },
+    {
+      "name": "model_bbc4041d075e443d34f553ffc12316b5_0",
+      "category": "pen",
+      "xy": [
+        0.523,
+        -12.44
+      ]
+    },
+    {
+      "name": "model_1d496dbdb601cc107037e391619dabb2_0",
+      "category": "pen",
+      "xy": [
+        0.484,
+        -12.434
+      ]
+    },
+    {
+      "name": "model_b708a7f5eb023f8754bf353283417969_0",
+      "category": "pen",
+      "xy": [
+        0.488,
+        -12.403
+      ]
+    },
+    {
+      "name": "model_36b7126a07c6b258680642a09d252f99_0",
+      "category": "pen",
+      "xy": [
+        0.488,
+        -12.414
+      ]
+    },
+    {
+      "name": "model_eb68a39f5a6df731144c3486808e2340_0",
+      "category": "pen",
+      "xy": [
+        0.519,
+        -12.406
+      ]
+    },
+    {
+      "name": "model_c5939ae9d731a1c0d11768c04a6b62af_0",
+      "category": "pen",
+      "xy": [
+        0.509,
+        -12.402
+      ]
+    },
+    {
+      "name": "model_7f23d2fd63e94851218125761a01d21a_0",
+      "category": "pen",
+      "xy": [
+        1.582,
+        -12.429
+      ]
+    },
+    {
+      "name": "model_df6b60336d1f86e2e2f4a28f8119603c_0",
+      "category": "pen",
+      "xy": [
+        1.597,
+        -12.399
+      ]
+    },
+    {
+      "name": "model_035c5f0df67bce643fd1fb99c66d477b_0",
+      "category": "pen",
+      "xy": [
+        1.579,
+        -12.398
+      ]
+    },
+    {
+      "name": "model_e808d4230866ff396a8ef861dcb17982_0",
+      "category": "pen",
+      "xy": [
+        1.619,
+        -12.43
+      ]
+    },
+    {
+      "name": "model_3ba5bb462ba04de49c1b2947cebb5e04_0",
+      "category": "pen",
+      "xy": [
+        1.599,
+        -12.43
+      ]
+    },
+    {
+      "name": "model_8a5bd7975da281e979e0b3ede1d74c83_0",
+      "category": "pen",
+      "xy": [
+        1.639,
+        -12.433
+      ]
+    },
+    {
+      "name": "model_0b723450a0f097e86fff9dddef07e5bc_0",
+      "category": "pen",
+      "xy": [
+        1.605,
+        -12.392
+      ]
+    },
+    {
+      "name": "model_5505bfe4a5a2bf2bbd95799b08ea0536_0",
+      "category": "pen",
+      "xy": [
+        1.645,
+        -12.423
+      ]
+    },
+    {
+      "name": "model_bb5e9bc8b972a2e2027a98a656df2618_0",
+      "category": "pen",
+      "xy": [
+        1.636,
+        -12.409
+      ]
+    },
+    {
+      "name": "model_a2c7fef3eb255d9966d4cf9163b4630c_0",
+      "category": "pen",
+      "xy": [
+        1.628,
+        -12.392
+      ]
+    },
+    {
+      "name": "model_6f663140cb140f1a159f7cd84235c7cb_0",
+      "category": "pen",
+      "xy": [
+        1.638,
+        -12.396
+      ]
+    },
+    {
+      "name": "model_c3243e84c0dcd1350bde776aa76caeaf_0",
+      "category": "pen",
+      "xy": [
+        1.645,
+        -12.413
+      ]
+    },
+    {
+      "name": "model_22a1ce748c9cb26884b0b99b9c3d77b4_0",
+      "category": "pen",
+      "xy": [
+        1.644,
+        -12.401
+      ]
+    },
+    {
+      "name": "model_cf09f0cbc8da07834b3f6ddaa2b2cb17_0",
+      "category": "pen",
+      "xy": [
+        1.449,
+        -8.453
+      ]
+    },
+    {
+      "name": "model_b8f088009e9e75f9a2acc10f6b43e542_0",
+      "category": "pen",
+      "xy": [
+        1.488,
+        -8.46
+      ]
+    },
+    {
+      "name": "model_4b9b063e30cb2eaccf31fde6d142e565_0",
+      "category": "pen",
+      "xy": [
+        1.485,
+        -8.491
+      ]
+    },
+    {
+      "name": "model_20ffc12bad13014e7ebe12f683d076ca_0",
+      "category": "pen",
+      "xy": [
+        1.484,
+        -8.479
+      ]
+    },
+    {
+      "name": "model_0a4d4f075e444f04210f1bb142311d94_0",
+      "category": "pen",
+      "xy": [
+        1.454,
+        -8.487
+      ]
+    },
+    {
+      "name": "model_60a6d13544ed6468989a5fd4c72a3224_0",
+      "category": "pen",
+      "xy": [
+        1.464,
+        -8.491
+      ]
+    },
+    {
+      "name": "model_873fda78d24cabca7e07de9d4f57dda1_0",
+      "category": "pen",
+      "xy": [
+        0.71,
+        -8.655
+      ]
+    },
+    {
+      "name": "model_e7801a965cca017124c229cb9e04c524_0",
+      "category": "pen",
+      "xy": [
+        0.696,
+        -8.685
+      ]
+    },
+    {
+      "name": "model_47bf345ec91a4bb77b219df2c0e48798_0",
+      "category": "pen",
+      "xy": [
+        0.713,
+        -8.685
+      ]
+    },
+    {
+      "name": "model_c491385734caf74063e092adb49a7852_0",
+      "category": "pen",
+      "xy": [
+        0.673,
+        -8.654
+      ]
+    },
+    {
+      "name": "model_162ae89a907b8f62674e83c328086787_0",
+      "category": "pen",
+      "xy": [
+        0.693,
+        -8.653
+      ]
+    },
+    {
+      "name": "model_891f472f5e081edb248e5c5f2743f2f3_0",
+      "category": "pen",
+      "xy": [
+        0.653,
+        -8.65
+      ]
+    },
+    {
+      "name": "model_23b6a7000092527df6e96aea43678e79_0",
+      "category": "pen",
+      "xy": [
+        0.687,
+        -8.691
+      ]
+    },
+    {
+      "name": "model_a5d684055389fc80e48908ba917856d9_0",
+      "category": "pen",
+      "xy": [
+        0.648,
+        -8.66
+      ]
+    },
+    {
+      "name": "model_b850a0a49a892a4e5a414d8eb6f01118_0",
+      "category": "pen",
+      "xy": [
+        0.656,
+        -8.675
+      ]
+    },
+    {
+      "name": "model_ac69d5e3a0360c25078a6fa4da00cae3_0",
+      "category": "pen",
+      "xy": [
+        0.664,
+        -8.691
+      ]
+    },
+    {
+      "name": "model_939e05ea4f0c479a6519c965746be6c4_0",
+      "category": "pen",
+      "xy": [
+        0.654,
+        -8.688
+      ]
+    },
+    {
+      "name": "model_74731dd908486f05bad2f414ef6c4b52_0",
+      "category": "pen",
+      "xy": [
+        0.647,
+        -8.67
+      ]
+    },
+    {
+      "name": "model_214ec2d5e437f64adf808531a6ef4ec9_0",
+      "category": "pen",
+      "xy": [
+        0.648,
+        -8.683
+      ]
+    },
+    {
+      "name": "model_12d7b5dbda2991e08457a8de764391be_0",
+      "category": "pen",
+      "xy": [
+        0.71,
+        -12.067
+      ]
+    },
+    {
+      "name": "model_83bceaf690a578fd735908d227caaf76_0",
+      "category": "pen",
+      "xy": [
+        0.696,
+        -12.098
+      ]
+    },
+    {
+      "name": "model_de3ab2a6129e0ab6e6cdcedfafd66d2b_0",
+      "category": "pen",
+      "xy": [
+        0.713,
+        -12.098
+      ]
+    },
+    {
+      "name": "model_586c309b48b779dff3905f05f2eab0b0_0",
+      "category": "pen",
+      "xy": [
+        0.673,
+        -12.067
+      ]
+    },
+    {
+      "name": "model_0e3ec329db6f5047249e6863948bbd14_0",
+      "category": "pen",
+      "xy": [
+        0.693,
+        -12.066
+      ]
+    },
+    {
+      "name": "model_e5f690cecf82a3fcb1e7e8b26337fe22_0",
+      "category": "pen",
+      "xy": [
+        0.653,
+        -12.063
+      ]
+    },
+    {
+      "name": "model_4bc816278600b35b3f159fa59379ecd3_0",
+      "category": "pen",
+      "xy": [
+        0.687,
+        -12.104
+      ]
+    },
+    {
+      "name": "model_82faf52826fe4c50675315b1c30fe9dd_0",
+      "category": "pen",
+      "xy": [
+        0.648,
+        -12.073
+      ]
+    },
+    {
+      "name": "model_016a9f5a257db45ad029ea801845bfb3_0",
+      "category": "pen",
+      "xy": [
+        0.656,
+        -12.088
+      ]
+    },
+    {
+      "name": "model_f7a6857acfd686650228ab8fc22f8bad_0",
+      "category": "pen",
+      "xy": [
+        0.664,
+        -12.104
+      ]
+    },
+    {
+      "name": "model_93ae03a968aecee21f4473b7818de8a5_0",
+      "category": "pen",
+      "xy": [
+        0.654,
+        -12.101
+      ]
+    },
+    {
+      "name": "model_0bdb6c7500a3eca01c8446e0c7923c07_0",
+      "category": "pen",
+      "xy": [
+        0.647,
+        -12.083
+      ]
+    },
+    {
+      "name": "model_8fc9ec982656a68bef3c76c07c28a590_0",
+      "category": "pen",
+      "xy": [
+        0.648,
+        -12.096
+      ]
+    },
+    {
+      "name": "model_7d5a7ec91fd855dd7aaca0c17c66fd1e_0",
+      "category": "book",
+      "xy": [
+        1.84,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_1dd844c70416ecfe254c5a0dc43f9884_0",
+      "category": "book",
+      "xy": [
+        1.833,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_f60cb0901d53f610f966608b1f038f42_0",
+      "category": "book",
+      "xy": [
+        1.827,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_4ea54d8e08ee4d18725361a6ada80b56_0",
+      "category": "book",
+      "xy": [
+        1.82,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_3ada1f822db234de92ea0b69551a5068_0",
+      "category": "book",
+      "xy": [
+        1.813,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_ec746c19efe6a7a918558c7ec29855f5_0",
+      "category": "book",
+      "xy": [
+        1.805,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_9ec33ebd4f9e7d8d63e169e2d3133a1d_0",
+      "category": "book",
+      "xy": [
+        1.798,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_fea50377039af2ee22afcf2d41a39e42_0",
+      "category": "book",
+      "xy": [
+        1.788,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_6b042435b101a7c36bd322ecaa70a3af_0",
+      "category": "book",
+      "xy": [
+        1.742,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_f020b467492fda2c057c2a7bc237caf9_0",
+      "category": "book",
+      "xy": [
+        1.731,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_c63db50b4c22b8cf04ca1c30ecb1c3b1_0",
+      "category": "book",
+      "xy": [
+        1.75,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_206dffef6107c9a835bf0e78700a9006_0",
+      "category": "book",
+      "xy": [
+        1.711,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_f4fca2568f5999b0977e89d40ac4cad3_0",
+      "category": "book",
+      "xy": [
+        1.693,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_b0c41a63f65f388cef79232eabeeeda0_0",
+      "category": "book",
+      "xy": [
+        1.663,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_9b3a0831aca63e0f8f782027d1c73e6f_0",
+      "category": "book",
+      "xy": [
+        1.656,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_87449ea6fc1a9aead65e4105dd5436a4_0",
+      "category": "book",
+      "xy": [
+        1.647,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_97c325192d53765d90203c7a69e7b540_0",
+      "category": "book",
+      "xy": [
+        1.64,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_0810363f049ea355ba664593c036ee0e_0",
+      "category": "book",
+      "xy": [
+        1.633,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_1e4c190630912f9b512c7e98acd4d996_0",
+      "category": "book",
+      "xy": [
+        1.623,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_16fc388b7a6d6cfe5709df225882929f_0",
+      "category": "book",
+      "xy": [
+        1.613,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_5b4fa8fc68c5e41998c67c06aceb8d00_0",
+      "category": "book",
+      "xy": [
+        1.606,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_1c1b279637fea63cada3cb20c2c1f988_0",
+      "category": "book",
+      "xy": [
+        1.601,
+        -8.645
+      ]
+    },
+    {
+      "name": "model_9ba62e058848af02ca9bb366c01a20c8_0",
+      "category": "book",
+      "xy": [
+        1.908,
+        -5.026
+      ]
+    },
+    {
+      "name": "model_cfa70e7ae5cc317a887a160ce535035b_0",
+      "category": "book",
+      "xy": [
+        1.902,
+        -5.025
+      ]
+    },
+    {
+      "name": "model_37aadb188543a430c86e1a752a232641_0",
+      "category": "book",
+      "xy": [
+        1.892,
+        -5.03
+      ]
+    },
+    {
+      "name": "model_6ccbe2e6b740d856e6291c5ec2df6977_0",
+      "category": "book",
+      "xy": [
+        1.881,
+        -5.028
+      ]
+    },
+    {
+      "name": "model_298d9fac1638426fe7e3e850e6160de5_0",
+      "category": "book",
+      "xy": [
+        1.864,
+        -5.03
+      ]
+    },
+    {
+      "name": "model_75de074827f5e117539947d2265bddd2_0",
+      "category": "book",
+      "xy": [
+        1.875,
+        -5.029
+      ]
+    },
+    {
+      "name": "model_d21a16e0d343dce39d4d1511639491a7_0",
+      "category": "book",
+      "xy": [
+        1.886,
+        -5.026
+      ]
+    },
+    {
+      "name": "model_e703fbb459f1fb0b71d15902982da47f_0",
+      "category": "book",
+      "xy": [
+        1.87,
+        -5.03
+      ]
+    },
+    {
+      "name": "model_91e5c66cde938edf6526abe062fa238f_0",
+      "category": "book",
+      "xy": [
+        1.897,
+        -5.03
+      ]
+    },
+    {
+      "name": "model_700ef2f01b2574ef7289f44ebbf31661_0",
+      "category": "book",
+      "xy": [
+        0.311,
+        -12.579
+      ]
+    },
+    {
+      "name": "model_0f4af9953db5897a6c50e8184896bacc_0",
+      "category": "book",
+      "xy": [
+        0.289,
+        -12.59
+      ]
+    },
+    {
+      "name": "model_6b3e5c0308bf82b1b5fd989fe01c50df_0",
+      "category": "shelf",
+      "xy": [
+        1.712,
+        -11.993
+      ]
+    },
+    {
+      "name": "model_1cc970d742e98e876f54fbe7dcf6ee19_0",
+      "category": "bookshelf",
+      "xy": [
+        1.614,
+        -5.031
+      ]
+    },
+    {
+      "name": "model_f829d5eaaee607e7f5cde65311c3fbfb_0",
+      "category": "bookshelf",
+      "xy": [
+        1.778,
+        -5.044
+      ]
+    },
+    {
+      "name": "model_d595b8fde9732297168dd268b6089ae9_0",
+      "category": "bookshelf",
+      "xy": [
+        1.906,
+        -5.026
+      ]
+    },
+    {
+      "name": "model_f38bca9793c615363d3cec3b18d456b5_0",
+      "category": "keyboard",
+      "xy": [
+        1.14,
+        -4.722
+      ]
+    },
+    {
+      "name": "model_de588e9c7b378143d4bbb5854364b84e_0",
+      "category": "keyboard",
+      "xy": [
+        1.166,
+        -9.406
+      ]
+    },
+    {
+      "name": "model_178f09c77519ba4b28a2c607ed080e5b_0",
+      "category": "keyboard",
+      "xy": [
+        1.152,
+        -5.776
+      ]
+    },
+    {
+      "name": "model_41f63aa0bf92ba69e4e8abb31bd08ed8_0",
+      "category": "keyboard",
+      "xy": [
+        1.152,
+        -12.782
+      ]
+    },
+    {
+      "name": "model_7370103c6b8f3f69db16ef779c7927cb_0",
+      "category": "keyboard",
+      "xy": [
+        1.14,
+        -8.302
+      ]
+    },
+    {
+      "name": "model_aa06380982ef714fb50a7b00e987ba51_0",
+      "category": "keyboard",
+      "xy": [
+        1.14,
+        -11.714
+      ]
+    },
+    {
+      "name": "model_5134bad2c4e1475bccabd90fd7c20f8b_0",
+      "category": "mouse",
+      "xy": [
+        0.822,
+        -4.705
+      ]
+    },
+    {
+      "name": "model_a0103a754d2ba390347004798e3cc4c7_0",
+      "category": "mouse",
+      "xy": [
+        1.485,
+        -9.423
+      ]
+    },
+    {
+      "name": "model_63fa6ef072adb3165e1af9c2d8a1ebde_0",
+      "category": "mouse",
+      "xy": [
+        1.47,
+        -5.793
+      ]
+    },
+    {
+      "name": "model_3a5a921635eebbfef8c68f4ef828c234_0",
+      "category": "mouse",
+      "xy": [
+        1.47,
+        -12.799
+      ]
+    },
+    {
+      "name": "model_cdfe04327cf029327c48730997c98a53_0",
+      "category": "mouse",
+      "xy": [
+        0.822,
+        -8.285
+      ]
+    },
+    {
+      "name": "model_83259f864596e5f50fbeb7ea00a54b73_0",
+      "category": "mouse",
+      "xy": [
+        0.822,
+        -11.698
+      ]
+    },
+    {
+      "name": "model_b3d8c1606ac6ab146afc35383edf1f45_0",
+      "category": "monitor",
+      "xy": [
+        1.151,
+        -5.09
+      ]
+    },
+    {
+      "name": "model_1202e038aed32433653c3cff90844140_0",
+      "category": "monitor",
+      "xy": [
+        1.156,
+        -9.038
+      ]
+    },
+    {
+      "name": "model_400483c92098ffe7d3a18fc9bae08a1e_0",
+      "category": "monitor",
+      "xy": [
+        1.141,
+        -5.408
+      ]
+    },
+    {
+      "name": "model_44ea5e0d94cc6ca37f90036b9f85272d_0",
+      "category": "monitor",
+      "xy": [
+        1.141,
+        -12.414
+      ]
+    },
+    {
+      "name": "model_b500f9a0b0363650b24f8783bdb94a7e_0",
+      "category": "monitor",
+      "xy": [
+        1.151,
+        -8.67
+      ]
+    },
+    {
+      "name": "model_1ec69eded854d5d94de1c3b3c73b8870_0",
+      "category": "monitor",
+      "xy": [
+        1.151,
+        -12.082
+      ]
+    },
+    {
+      "name": "model_59432f877b78ec0266354bdd7d90053f_0",
+      "category": "telephone",
+      "xy": [
+        0.595,
+        -4.821
+      ]
+    },
+    {
+      "name": "model_e0e5e1028966ba66d0c14737188f8c95_0",
+      "category": "telephone",
+      "xy": [
+        1.712,
+        -9.307
+      ]
+    },
+    {
+      "name": "model_6ef88457af0527d2e231c1c592d73d99_0",
+      "category": "telephone",
+      "xy": [
+        1.697,
+        -5.677
+      ]
+    },
+    {
+      "name": "model_b5ee5826176ec0aeda9a0e5adf6cf6a4_0",
+      "category": "telephone",
+      "xy": [
+        0.595,
+        -8.401
+      ]
+    },
+    {
+      "name": "model_7b0ee3f15d6fa07abd37fb1444ff115d_0",
+      "category": "telephone",
+      "xy": [
+        1.697,
+        -12.683
+      ]
+    },
+    {
+      "name": "model_337221710783a0557f693ad46552eb25_0",
+      "category": "telephone",
+      "xy": [
+        0.595,
+        -11.813
+      ]
+    },
+    {
+      "name": "model_42113aab481073fda8cae635cc96033f_0",
+      "category": "bottle",
+      "xy": [
+        0.536,
+        -9.088
+      ]
+    },
+    {
+      "name": "model_d5849b3f181e311370716ddcd8bf7760_0",
+      "category": "bottle",
+      "xy": [
+        0.521,
+        -5.458
+      ]
+    },
+    {
+      "name": "model_f02b4af92f72c0b6164e7ab6ef18f46b_0",
+      "category": "bottle",
+      "xy": [
+        0.521,
+        -12.464
+      ]
+    },
+    {
+      "name": "model_0204da1ed2492186f295431202072241_0",
+      "category": "bottle",
+      "xy": [
+        1.452,
+        -8.43
+      ]
+    },
+    {
+      "name": "model_f1ddfb0c4026b1ffd470c3dad4754997_0",
+      "category": "chair",
+      "xy": [
+        1.232,
+        -4.133
+      ]
+    },
+    {
+      "name": "model_99b403af1be0ddb0e7f5a8f467352162_0",
+      "category": "chair",
+      "xy": [
+        0.796,
+        -7.37
+      ]
+    },
+    {
+      "name": "model_5d93bd6b6a9441bd513133d794246f6e_0",
+      "category": "chair",
+      "xy": [
+        0.79,
+        -2.999
+      ]
+    },
+    {
+      "name": "model_e3b3e718c5dfcebda516f6785858568c_0",
+      "category": "chair",
+      "xy": [
+        2.353,
+        -14.241
+      ]
+    },
+    {
+      "name": "model_88df5290f6c3b038cbfd3b810f74cb38_0",
+      "category": "chair",
+      "xy": [
+        0.57,
+        -10.322
+      ]
+    },
+    {
+      "name": "model_4ab0b9172841f1b21eca62b45d873732_0",
+      "category": "chair",
+      "xy": [
+        -0.94,
+        -6.609
+      ]
+    },
+    {
+      "name": "model_e1b9cc4ecc1395ac9c38e1e240109f45_0",
+      "category": "chair",
+      "xy": [
+        1.05,
+        -6.391
+      ]
+    },
+    {
+      "name": "model_419b6ed2dea266b989462a418b8f9078_0",
+      "category": "chair",
+      "xy": [
+        1.266,
+        -11.134
+      ]
+    },
+    {
+      "name": "model_c12d62499382cbc09db196f3d702a1d3_0",
+      "category": "chair",
+      "xy": [
+        0.532,
+        -14.251
+      ]
+    },
+    {
+      "name": "model_d61bdc65736d81e7b8ae26eb3f8051f9_0",
+      "category": "chair",
+      "xy": [
+        1.477,
+        -14.609
+      ]
+    },
+    {
+      "name": "model_92e28ec812057af65d2049e6ea9de431_0",
+      "category": "chair",
+      "xy": [
+        1.05,
+        -13.392
+      ]
+    },
+    {
+      "name": "model_fcc4f1d49c8a2426a2a078d9fe1bce66_0",
+      "category": "chair",
+      "xy": [
+        3.15,
+        -13.696
+      ]
+    }
+  ],
+  "static_obstacles": [
+    {
+      "name": "box_gap2",
+      "type": "box",
+      "xy": [
+        0.7,
+        -8.86
+      ],
+      "size": [
+        0.45,
+        0.45,
+        0.55
+      ]
+    },
+    {
+      "name": "bin_gap3",
+      "type": "cylinder",
+      "xy": [
+        1.45,
+        -5.26
+      ],
+      "size": [
+        0.4,
+        0.4,
+        0.62
+      ]
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+# Nav2 (Humble) parameters for the factory JetBot -- plan A (pure rule baseline).
+#
+# Frame contract (same as factory_slam/config/slam_toolbox_factory.yaml):
+#   map -> odom      published by AMCL
+#   odom -> base_link published by the Isaac Sim ROS 2 bridge
+#   base_link -> lidar_link static (z = 0.2 m, start_scan.sh)
+# Map: factory_map_nav.yaml (ground-truth cleaned copy of the verified SLAM map,
+# same frame; see factory_slam/make_nav_map.py).
+#
+# Speed limits mirror the acceptance-tested driver (drive_factory.py used 0.25 m/s,
+# 0.6 rad/s); the RL policy trains with v<=0.3, w<=1.5 so all three plans stay in
+# the same envelope.
+
+map_server:
+  ros__parameters:
+    use_sim_time: true
+    yaml_filename: ""          # overridden by the launch file argument map_file
+    topic_name: "map"
+    frame_id: "map"
+
+amcl:
+  ros__parameters:
+    use_sim_time: true
+    base_frame_id: "base_link"
+    odom_frame_id: "odom"
+    global_frame_id: "map"
+    scan_topic: "/scan"
+    max_beams: 180
+    min_particles: 500
+    max_particles: 3000
+    laser_min_range: 0.15      # below robot radius: ignore chassis self-returns
+    laser_max_range: 12.0
+    laser_model_type: "likelihood_field"
+    z_hit: 0.9
+    z_rand: 0.1
+    sigma_hit: 0.2
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"
+    # 2026-10-11 定案（依据 eval/results/reaccept_20261010/verdict.md）：
+    # 原 0.5/0.4 宽噪声 + rescue 是为对抗 0.25 m/m odom 漂移设计的；odomfix 场景
+    # 把漂移降到 0.017 m/m 后，宽噪声与 rescue 撒粒子成为纯负面 —— rescue 在旋转段
+    # 触发全域随机注入，错误模单点翻盘导致亚秒 5m 跳变（B1 发散 3/3 实锤）。
+    # 对照组 B（alpha 0.3 + rescue off + tol 2.0 + inflation 0.28）在 odomfix 场景
+    # 对角复验 2/2 干净腿（终点真值 0.274m，AMCL-odom 误差 ≤0.27m，零跳变）。
+    alpha1: 0.3
+    alpha2: 0.3
+    alpha3: 0.3
+    alpha4: 0.3
+    update_min_d: 0.1
+    update_min_a: 0.2
+    resample_interval: 1
+    selective_resampling: true   # avoid particle depletion when the robot idles
+    transform_tolerance: 2.0   # 定案: 静止机器人 map->odom 会冻结(odomfix 后万向轮 μ=0.3
+                              # 无微抖动自续)，0.5s 容差让 DWB 拒 plan；冻结期间变换并非错误值
+                              # （机器人静止），2s 容差换取冷启动可行；行驶中 TF ~1Hz 更新不受影响
+    recovery_alpha_slow: 0.0   # 定案: 关闭 rescue 随机注入（B1 亚秒 5m 跳变的直接机制，
+    recovery_alpha_fast: 0.0   # 依据 reaccept_20261010/verdict.md 与 problem-list B1 夜间更新）
+    tf_broadcast: true
+    save_pose_rate: 0.5
+    set_initial_pose: false    # we publish /initialpose from set_initial_pose.py
+    initial_pose:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
+
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    odom_topic: "/odom"
+    odom_duration: 0.5
+    controller_frequency: 10.0   # matches the 10 Hz scan / sim pace
+    min_x_velocity_threshold: 0.001
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+    progress_checker_plugin: "progress_checker"
+    goal_checker_plugins: ["general_goal_checker"]
+    controller_plugins: ["FollowPath"]
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      required_movement_radius: 0.5
+      movement_time_allowance: 60.0    # sim runs at ~0.33x real time
+    general_goal_checker:
+      plugin: "nav2_controller::SimpleGoalChecker"
+      stateful: true
+      xy_goal_tolerance: 0.15
+      yaw_goal_tolerance: 0.35
+    FollowPath:
+      plugin: "dwb_core::DWBLocalPlanner"
+      debug_trajectory_details: false
+      min_vel_x: 0.0
+      max_vel_x: 0.26
+      min_vel_y: 0.0
+      max_vel_y: 0.0
+      max_vel_theta: 1.0
+      min_speed_xy: 0.0
+      max_speed_xy: 0.26
+      min_speed_theta: 0.0
+      acc_lim_x: 1.0
+      acc_lim_y: 0.0
+      acc_lim_theta: 2.0
+      decel_lim_x: -1.5
+      decel_lim_y: 0.0
+      decel_lim_theta: -2.0
+      vx_samples: 20
+      vy_samples: 0
+      vtheta_samples: 40
+      sim_time: 1.7
+      linear_granularity: 0.05
+      angular_granularity: 0.025
+      transform_tolerance: 0.2
+      xy_goal_tolerance: 0.15
+      trans_stopped_velocity: 0.1
+      short_circuit_trajectory_evaluation: true
+      stateful: true
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign",
+                "PathAlign", "PathDist", "GoalDist"]
+      BaseObstacle.scale: 0.02
+      PathAlign.scale: 32.0
+      PathAlign.forward_point_distance: 0.1
+      GoalAlign.scale: 24.0
+      GoalAlign.forward_point_distance: 0.1
+      PathDist.scale: 32.0
+      GoalDist.scale: 24.0
+      RotateToGoal.scale: 32.0
+      RotateToGoal.slowing_factor: 5.0
+      RotateToGoal.lookahead_time: -1.0
+
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    expected_planner_frequency: 1.0
+    planner_plugins: ["GridBased"]
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.3
+      use_astar: false
+      allow_unknown: false
+
+behavior_server:
+  ros__parameters:
+    use_sim_time: true
+    costmap_topic: "local_costmap/costmap_raw"
+    footprint_topic: "local_costmap/published_footprint"
+    cycle_frequency: 10.0
+    behavior_plugins: ["spin", "backup", "wait"]
+    spin:
+      plugin: "nav2_behaviors/Spin"
+    backup:
+      plugin: "nav2_behaviors/BackUp"
+    wait:
+      plugin: "nav2_behaviors/Wait"
+    global_frame: "odom"
+    robot_base_frame: "base_link"
+    transform_tolerance: 0.2
+    simulate_ahead_time: 2.0
+    max_rotational_vel: 1.0
+    min_rotational_vel: 0.4
+    rotational_acc_lim: 2.0
+
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: "map"
+    robot_base_frame: "base_link"
+    odom_topic: "/odom"
+    bt_loop_duration: 100
+    default_server_timeout: 10000    # ms; generous for 0.33x sim speed
+    navigators: ["navigate_to_pose", "navigate_through_poses"]
+    navigate_to_pose:
+      plugin: "nav2_bt_navigator/NavigateToPoseNavigator"
+    navigate_through_poses:
+      plugin: "nav2_bt_navigator/NavigateThroughPosesNavigator"
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame: "odom"
+      robot_base_frame: "base_link"
+      rolling_window: true
+      width: 3
+      height: 3
+      resolution: 0.05
+      # 车体尺寸（2026-10-11 pxr 实测，见 atomlib/constants.py「车体实测几何」）
+      #   实测外形 0.1744(长) x 0.1502(宽)，几何中心比 base_link 原点靠后 4.3cm，
+      #   真实外接圆半径 0.1525 m。圆模型与真实外形多边形二选一：
+      robot_radius: 0.12
+      # 备选（更准，含后悬；启用会改变规划行为，须先重跑静态对比与演示）：
+      # footprint: "[[-0.1302, -0.0708], [0.0442, -0.0708], [0.0442, 0.0795], [-0.1302, 0.0795]]"
+      plugins: ["obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: "/scan_filtered"   # 2026-10-10: 天线自返回(0.086m)会被膨胀成机器人周围的幻影障碍
+          max_obstacle_height: 2.0
+          clearing: true
+          marking: true
+          data_type: "LaserScan"
+          raytrace_max_range: 12.0
+          raytrace_min_range: 0.15
+          obstacle_max_range: 11.0
+          obstacle_min_range: 0.15
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.28   # 2026-10-11 定案: 0.35 膨胀带(0.62+0.35=0.97)盖住对角线
+                                # y~0.96 路径 → DWB 全程蠕行(实测 0.01m/s)；0.28 留 6cm
+                                # 中心线余量；0.30 有边角楔入前科(take6)。中部走廊(净 0.63m)
+                                # 纸上任何 ≥0.22 膨胀都封，但该走廊不进评测腿
+      always_send_full_costmap: true
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 1.0
+      publish_frequency: 1.0
+      global_frame: "map"
+      robot_base_frame: "base_link"
+      # 车体尺寸同 local_costmap（见 atomlib/constants.py「车体实测几何」）
+      robot_radius: 0.12
+      # footprint: "[[-0.1302, -0.0708], [0.0442, -0.0708], [0.0442, 0.0795], [-0.1302, 0.0795]]"
+      resolution: 0.05
+      track_unknown_space: false     # unknown in the nav map is outside; keep it lethal
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: true
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: "/scan_filtered"   # 2026-10-10: 天线自返回(0.086m)会被膨胀成机器人周围的
+                                   # 幻影障碍（nav2_factory/scan_mask.py 滤波，/scan 原链不动）
+          max_obstacle_height: 2.0
+          clearing: true
+          marking: true
+          data_type: "LaserScan"
+          raytrace_max_range: 12.0
+          raytrace_min_range: 0.15
+          obstacle_max_range: 11.0
+          obstacle_min_range: 0.15
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.28   # （货架1下沿 1.25 与 movable home 上沿 0.62 间距仅 0.63m；
+                                #  中部走廊物理净宽 ~0.45m，任何 ≥0.22 膨胀都封它 —— 该走廊不进评测腿）
+      always_send_full_costmap: true
+
+lifecycle_manager_localization:
+  ros__parameters:
+    use_sim_time: true
+    autostart: true
+    node_names: ["map_server", "amcl"]
+    bond_timeout: 30.0     # sim-time under load is slow; default 4 s is too tight
+    attempt_respawn_reconnection: true
+    bond_respawn_max_duration: 60.0
+
+lifecycle_manager_navigation:
+  ros__parameters:
+    use_sim_time: true
+    autostart: true
+    node_names: ["planner_server", "controller_server", "behavior_server", "bt_navigator"]
+    bond_timeout: 30.0
+    attempt_respawn_reconnection: true
+    bond_respawn_max_duration: 60.0

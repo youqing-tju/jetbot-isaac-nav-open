@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "map_mode": "B",
+  "split": "train",
+  "tasks": [
+    {
+      "id": "OFFICE-V1-TRAIN-01",
+      "family": "V1",
+      "start_xy": [
+        0.98,
+        -11.33
+      ],
+      "start_yaw_deg": 82,
+      "goal_xy": [
+        1.03,
+        -9.88
+      ],
+      "goal_yaw_deg": 86,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.02,
+          -10.569999999999999,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TRAIN-02",
+      "family": "V1",
+      "start_xy": [
+        1.12,
+        -11.27
+      ],
+      "start_yaw_deg": 92,
+      "goal_xy": [
+        1.14,
+        -9.79
+      ],
+      "goal_yaw_deg": 86,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.11,
+          -10.569999999999999,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TRAIN-03",
+      "family": "V1",
+      "start_xy": [
+        1.24,
+        -11.19
+      ],
+      "start_yaw_deg": 99,
+      "goal_xy": [
+        1.22,
+        -9.74
+      ],
+      "goal_yaw_deg": 86,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.2000000000000002,
+          -10.569999999999999,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TRAIN-04",
+      "family": "V1",
+      "start_xy": [
+        1.06,
+        -11.33
+      ],
+      "start_yaw_deg": 82,
+      "goal_xy": [
+        1.2,
+        -9.88
+      ],
+      "goal_yaw_deg": 96,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.02,
+          -10.45,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TRAIN-05",
+      "family": "V1",
+      "start_xy": [
+        1.22,
+        -11.27
+      ],
+      "start_yaw_deg": 92,
+      "goal_xy": [
+        1.01,
+        -9.79
+      ],
+      "goal_yaw_deg": 96,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.11,
+          -10.45,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TRAIN-06",
+      "family": "V1",
+      "start_xy": [
+        1.02,
+        -11.19
+      ],
+      "start_yaw_deg": 99,
+      "goal_xy": [
+        1.18,
+        -9.74
+      ],
+      "goal_yaw_deg": 96,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.2000000000000002,
+          -10.45,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TRAIN-07",
+      "family": "V1",
+      "start_xy": [
+        1.26,
+        -11.33
+      ],
+      "start_yaw_deg": 82,
+      "goal_xy": [
+        1.1,
+        -9.88
+      ],
+      "goal_yaw_deg": 90,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.02,
+          -10.33,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TRAIN-08",
+      "family": "V1",
+      "start_xy": [
+        1.15,
+        -11.27
+      ],
+      "start_yaw_deg": 92,
+      "goal_xy": [
+        1.03,
+        -9.79
+      ],
+      "goal_yaw_deg": 90,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.11,
+          -10.33,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-V1-TRAIN-09",
+      "family": "V1",
+      "start_xy": [
+        1.08,
+        -11.19
+      ],
+      "start_yaw_deg": 99,
+      "goal_xy": [
+        1.16,
+        -9.74
+      ],
+      "goal_yaw_deg": 90,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.2000000000000002,
+          -10.33,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "OFFICE-T0-TRAIN-01",
+      "family": "T0",
+      "start_xy": [
+        1.01,
+        -11.31
+      ],
+      "start_yaw_deg": 82,
+      "goal_xy": [
+        1.18,
+        -10.56
+      ],
+      "goal_yaw_deg": 89,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B"
+    },
+    {
+      "id": "OFFICE-T0-TRAIN-02",
+      "family": "T0",
+      "start_xy": [
+        1.19,
+        -11.25
+      ],
+      "start_yaw_deg": 98,
+      "goal_xy": [
+        1.07,
+        -10.49
+      ],
+      "goal_yaw_deg": 92,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B"
+    },
+    {
+      "id": "OFFICE-T0-TRAIN-03",
+      "family": "T0",
+      "start_xy": [
+        1.09,
+        -11.22
+      ],
+      "start_yaw_deg": 90,
+      "goal_xy": [
+        1.15,
+        -10.24
+      ],
+      "goal_yaw_deg": 96,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B"
+    }
+  ]
+}

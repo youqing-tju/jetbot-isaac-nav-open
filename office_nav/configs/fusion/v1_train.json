@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "split": "train",
+  "map_mode": "B",
+  "tasks": [
+    {
+      "id": "V1-T01",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.02,
+          -10.569999999999999,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "V1-T02",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.11,
+          -10.569999999999999,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "V1-T03",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.2000000000000002,
+          -10.569999999999999,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "V1-T04",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.02,
+          -10.45,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "V1-T05",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.11,
+          -10.45,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "V1-T06",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.2000000000000002,
+          -10.45,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "V1-T07",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.02,
+          -10.33,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "V1-T08",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.11,
+          -10.33,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "V1-T09",
+      "family": "V1",
+      "start_xy": [
+        1.11,
+        -11.26
+      ],
+      "start_yaw_deg": 90.0,
+      "goal_xy": [
+        1.11,
+        -9.81
+      ],
+      "goal_yaw_deg": 90.0,
+      "cart_mode": "park_east",
+      "phase": 0.0,
+      "seed": 1,
+      "max_steps": 600,
+      "map_mode": "B",
+      "obstacle": {
+        "kind": "box",
+        "center": [
+          1.2000000000000002,
+          -10.33,
+          0.06
+        ],
+        "size": [
+          0.28,
+          0.28,
+          0.12
+        ]
+      }
+    }
+  ]
+}

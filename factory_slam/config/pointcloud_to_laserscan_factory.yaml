@@ -1,0 +1,18 @@
+# Height slice handed to slam_toolbox for the factory scene.
+# The RTX LiDAR of the JetBot sits at z = 0.2 m on the chassis and scans horizontally, so the
+# accepted +/-0.05 m band keeps the rack legs, the walls and the kinematic obstacle while
+# rejecting the ground plane and the conveyor-like ceiling clutter.
+/pointcloud_to_laserscan:
+  ros__parameters:
+    min_height: -0.15
+    max_height: 0.15
+    range_min: 0.05
+    range_max: 12.0
+    angle_min: -3.141592653589793
+    angle_max: 3.141592653589793
+    angle_increment: 0.017453292519943295   # 360 slots, 1 deg
+    scan_time: 0.1
+    use_inf: true
+    skip_empty_clouds: true                 # RTX LiDAR emits empty packets while warming up
+    use_sim_time: true
+    target_frame: ''

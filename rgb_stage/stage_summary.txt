@@ -1,0 +1,65 @@
+同学一 阶段小结（Office 场景 + 机载 RGB）
+版本：rgb_v1.0    日期：2026-11-23
+==================================================
+
+一、完成内容
+1. 冻结场景 scene/c_office_rgb_v1.usd
+   - 基底：scenes/c_office_lite.usd（GRScenes 办公区 + JetBot + 服务推车 + 静态障碍）
+   - 新增：/World/jetbot/front_rgb（机载前向 RGB，跟随机器人）
+   - 旧版本（无 RGB）保留在 scenes/，未覆盖
+2. 相机参数（详见 rgb_stage/camera_config.yaml）
+   - 安装：机器人原点前 0.09 m、上 0.13 m（离地 0.25 m），下俯 5°
+   - 640x480，RGB8，焦距 16 mm，光圈 20.955x15.716 mm
+   - 内参 fx=fy=488.66, cx=320, cy=240，无畸变
+   - 图像 frame：camera_optical_frame；TF：base_link→camera_link→camera_optical_frame
+   - ROS 话题：/camera/rgb、/camera/camera_info
+3. 入口
+   - 启动：bash rgb_stage/start_scene.sh
+   - 读观测：bash rgb_stage/start_scene.sh --exec-only read_observation.py
+   - 复位：bash rgb_stage/start_scene.sh --exec-only reset_scene.py
+   - TF：bash rgb_stage/start_scene_tf.sh
+4. 观测读取（read_observation.py / observation_io.py）
+   - RGB：uint8 480x640x3，RGB 顺序，PNG
+   - 激光：float32 Nx3，单位米，frame lidar_link，2D 平面（z=0），3200 点
+   - 状态：x,y,z(米), yaw(度), quat_wxyz
+   - 时间：ROS /clock（Isaac 仿真时间），task_start 与 observation 同一时间基准
+5. 复位（reset_scene.py）
+   - 机器人回 (3.20,-14.30,0.12)，yaw=180°
+   - 推车按 phase 0..1 复位（0=东侧进入，0.35~0.5=正在堵路）
+   - 先 1.0 s 物理稳定等待（不计任务时间），再记录 task_start
+   - 记录：rgb_stage/logs/reset_scene.json
+
+二、实测自查（2026-11-23）
+1. ROS 相机链路（start_scene.sh 启动后）
+   - /camera/rgb        平均 11.58 Hz
+   - /camera/camera_info 平均 11.62 Hz
+   - K = [488.666, 0, 320; 0, 488.666, 240; 0, 0, 1]
+   - frame_id = camera_optical_frame，width=640
+2. 连续 3 次“复位→稳定→读取”（samples/reset_check.json）
+   序号  推车相位  推车x    RGB          均值  激光点数  位姿匹配  task_start(s)
+   1     0.00      4.30     640x480x3    59.3  3200      是        0.53
+   2     0.35      1.11     640x480x3    59.3  3200      是        1.10
+   3     0.50      1.11     640x480x3    59.3  3200      是        1.63
+   - 三次 RGB 非空、激光非空且全为平面点、机器人位姿与配置一致
+   - 采样文件：samples/reset_01..03/{rgb.png,lidar.npz,state.json}
+3. 相机视野（samples/cart_view.png）
+   - 将机器人放到 (1.11,-12.6) 朝北，推车停在 (1.11,-10.56)，RGB 中可见推车
+4. 场景冻结
+   - 场景/相机配置已固定；启动入口与配置版本一致（rgb_v1.0）
+
+三、已知问题
+1. Isaac 4.5 在本机 headless 下 timeline.get_current_time() 恒为 0，
+   因此仿真时间改用 ROS /clock（由 IsaacReadSimulationTime 发布，等价仿真时间）。
+2. 场景光照偏暗（RGB 均值约 59/255）；建议训练侧做亮度归一化，后续可加补光灯。
+3. 激光为 2D 平面扫描（z=0），不是 RGB-D；融合时按 2D LiDAR 处理。
+4. 推车每轮结束隐藏 10 s 后从东侧重新进入（演示简化）。
+5. 相机实测约 11–12 Hz（场景较重、headless 渲染），配置标称 30 Hz；
+   训练时请按实际频率或降采样使用。
+
+四、下一位（同学二）接手检查
+1. 用 start_scene.sh 启动，确认 /camera/rgb、/camera/camera_info、/point_cloud、/clock、/odom 均在。
+2. 运行 read_observation.py，确认 samples/reset_01..03 生成且 state.json 中 checks 全为 true。
+3. 运行 reset_scene.py，确认 RESET_DONE 且 task_start_sim_time > 0。
+4. 复用 observation_io.py 的 ObservationIO 读取 RGB/激光/位姿；时间用 RosClock 或 /clock。
+5. 需要改初态时改 scene_rgb_config.json 的 robot.start_xy/yaw_deg 与 cart.phase，不要改 USD。
+6. 大资产位置见 scene/ASSETS.md；场景 USD 引用 /opt/jetbot 绝对路径。
