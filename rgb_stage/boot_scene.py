@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""启动冻结的 RGB 场景：复位机器人/推车、创建 ROS 相机发布图、播放。
+"""Launch frozen RGB scene: reset robot/cart, create ROS camera publisher graph, start playback.
 
-由 start_scene.sh 通过 Isaac --exec 调用；成功标志：
+Called via Isaac --exec by start_scene.sh; success marker:
     CAMERA_GRAPH: /camera/rgb 640x480 frame=camera_optical_frame
     SCENE_READY
 """
@@ -65,7 +65,7 @@ async def boot():
 
     sub = app.get_update_event_stream().create_subscription_to_pop(
         on_update, name='rgb_scene_cart')
-    globals()['_cart_sub'] = sub  # 保持订阅存活
+    globals()['_cart_sub'] = sub  # Keep subscription alive
 
     os.makedirs(LOG_DIR, exist_ok=True)
     report = {

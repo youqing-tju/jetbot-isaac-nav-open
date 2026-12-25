@@ -1,4 +1,4 @@
-"""rl/metrics.py 单元测试。"""
+"""Unit tests for rl/metrics.py."""
 
 import sys
 import unittest
@@ -30,8 +30,8 @@ class TestAggregate(unittest.TestCase):
         self.assertEqual(m["collision_rate"], 0.5)
 
     def test_spl_penalizes_detour(self):
-        straight = ep(path=4.0, shortest=4.0)     # SPL 贡献 1.0
-        detour = ep(path=8.0, shortest=4.0)       # SPL 贡献 0.5
+        straight = ep(path=4.0, shortest=4.0)     # SPL contribution 1.0
+        detour = ep(path=8.0, shortest=4.0)       # SPL contribution 0.5
         m = aggregate([straight, detour])
         self.assertAlmostEqual(m["spl"], 0.75)
 

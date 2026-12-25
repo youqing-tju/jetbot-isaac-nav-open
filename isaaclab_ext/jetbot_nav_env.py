@@ -1,10 +1,10 @@
-"""Isaac Lab DirectRLEnv 版 JetBot 导航环境（大规模并行 + GPU 光追雷达）。
+"""JetBot navigation environment for Isaac Lab DirectRLEnv (large-scale parallelism + GPU ray-traced LiDAR).
 
-与 rl/env.py 的差异（有意取舍）：
-- 房间几何烘焙成单张静态网格（RayCaster 2.0 只支持单网格），障碍物位置固定，
-  域随机化只随机起点/终点；障碍随机化仍由经典管线（rl/env.py）承担。
-- 激光用 GPU RayCaster（LidarPatternCfg），不再有 720 点双环问题。
-- 观测/动作/奖励的语义与经典管线保持一致（69 维观测 / (v,w) 动作 / 同名奖励项）。
+Differences from rl/env.py (intentional tradeoffs):
+- Room geometry is baked into a single static mesh (RayCaster 2.0 supports only one mesh) with fixed obstacles;
+  domain randomization varies start/goal only; obstacle randomization remains in the classic rl/env.py pipeline.
+- GPU RayCaster (LidarPatternCfg) eliminates the 720-point dual-ring issue.
+- Observation/action/reward semantics match the classic pipeline (69-dimensional observations, (v,w) actions, same reward names).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from isaaclab.utils import configclass
 
 JETBOT_USD = "/home/admin/isaacsim_assets/Assets/Isaac/4.5/Isaac/Robots/Jetbot/jetbot.usd"
 
-# 与经典管线一致的运动学/任务参数
+# Kinematics and task parameters match the classic pipeline
 WHEEL_RADIUS = 0.03
 WHEEL_BASE = 0.1125
 MAX_V = 0.26
@@ -33,12 +33,12 @@ GOAL_TOL = 0.25
 COLLISION_DIST = 0.16
 LIDAR_MAX_RANGE = 8.0
 N_SCAN_BINS = 64
-ROOM_BOUNDS = (-2.6, 2.6)   # 起点/终点采样范围（房间内壁内缩）
+ROOM_BOUNDS = (-2.6, 2.6)   # Start/goal sampling range (inset from room walls)
 
 
 @configclass
 class JetBotNavSceneCfg(InteractiveSceneCfg):
-    """每个 env 一间房：JetBot + 房间网格 + GPU 雷达。"""
+    """One room per env: JetBot + room mesh + GPU LiDAR."""
 
     robot = ArticulationCfg(
         prim_path="/World/envs/env_.*/JetBot",
@@ -48,8 +48,8 @@ class JetBotNavSceneCfg(InteractiveSceneCfg):
                 joint_names_expr=["left_wheel_joint", "right_wheel_joint"],
                 effort_limit=10.0,
                 velocity_limit=100.0,
-                stiffness=0.0,      # 纯速度控制不需要位置刚度
-                damping=1.0e4,      # 高阻尼 = 速度跟踪更紧
+                stiffness=0.0,      # Pure velocity control needs no positional stiffness
+                damping=1.0e4,      # High damping = tighter velocity tracking
             )
         },
     )
@@ -72,10 +72,10 @@ class JetBotNavSceneCfg(InteractiveSceneCfg):
 
 @configclass
 class JetBotNavEnvCfg(DirectRLEnvCfg):
-    decimation = 2                       # 30Hz 物理 / 2 = 15Hz 控制
+    decimation = 2                       # 30 Hz physics / 2 = 15 Hz control
     episode_length_s = 50.0
     action_space = 2
-    observation_space = N_SCAN_BINS + 5  # 64 激光分箱 + 目标(3) + 速度(2)
+    observation_space = N_SCAN_BINS + 5  # 64 LiDAR bins + goal (3) + velocity (2)
     state_space = 0
     sim: SimulationCfg = SimulationCfg(dt=1.0 / 30.0, render_interval=decimation)
     scene: JetBotNavSceneCfg = JetBotNavSceneCfg(num_envs=64, env_spacing=7.0)
@@ -87,15 +87,15 @@ class JetBotNavEnv(DirectRLEnv):
     def _setup_scene(self):
         self.robot = self.scene["robot"]
         self.lidar = self.scene["lidar"]
-        # 终点标记（每个 env 一个，reset 时挪动）
+        # Goal marker (one per env, moved on reset)
         self.goal_pos = torch.zeros((self.num_envs, 2), device=self.device)
         self.prev_dist = torch.zeros(self.num_envs, device=self.device)
         self.prev_omega = torch.zeros(self.num_envs, device=self.device)
-        # 轮关节索引懒解析：_setup_scene 时 physx view 尚未初始化，
-        # find_joints 会炸（'Articulation' object has no attribute '_root_physx_view'）
+        # Resolve wheel joint indices lazily: PhysX view is not initialized during _setup_scene,
+        # so find_joints fails ('Articulation' object has no attribute '_root_physx_view').
         self._wheel_ids = None
 
-    # ---------------- 动作 ----------------
+    # ---------------- Actions ----------------
 
     def _pre_physics_step(self, actions: torch.Tensor):
         self.actions = torch.clamp(actions, -1.0, 1.0)
@@ -112,10 +112,10 @@ class JetBotNavEnv(DirectRLEnv):
         targets = torch.stack([left, right], dim=1)
         self.robot.set_joint_velocity_target(targets, joint_ids=self._wheel_ids)
 
-    # ---------------- 观测 / 奖励 / 终止 ----------------
+    # ---------------- Observations / rewards / termination ----------------
 
     def _scan_ranges(self) -> torch.Tensor:
-        """RayCaster 命中点 -> 各束距离，无效（未命中）记 max_range。"""
+        """RayCaster hits -> beam distances; invalid (no hit) assigned max_range."""
         hits = self.lidar.data.ray_hits_w          # (N, B, 3)
         sensor_pos = self.lidar.data.pos_w.unsqueeze(1)  # (N, 1, 3)
         dist = torch.linalg.norm(hits - sensor_pos, dim=2)  # (N, B)
@@ -124,8 +124,8 @@ class JetBotNavEnv(DirectRLEnv):
 
     def _get_observations(self):
         scan = self._scan_ranges()
-        # 分箱 min-pool 到 64 维（束数 359 不整除 64，用 linspace 索引切，
-        # 与经典管线 downsample_scan 语义一致）
+        # Min-pool into 64 bins (359 beams not divisible by 64; use linspace index slices,
+        # matching the classic downsample_scan semantics).
         idx = torch.linspace(0, scan.shape[1], N_SCAN_BINS + 1, device=scan.device).long()
         binned = torch.stack(
             [scan[:, idx[i]:idx[i + 1]].min(dim=1).values for i in range(N_SCAN_BINS)], dim=1
@@ -164,10 +164,10 @@ class JetBotNavEnv(DirectRLEnv):
 
         omega = self.robot.data.root_ang_vel_b[:, 2]
         reward = (
-            8.0 * (self.prev_dist - dist)                     # 进展
-            - 0.01                                            # 时间
-            - 0.05 * torch.abs(omega - self.prev_omega)       # 平滑
-            - 1.5 * torch.clamp(0.35 - min_scan, min=0.0)     # 危险距离
+            8.0 * (self.prev_dist - dist)                     # Progress
+            - 0.01                                            # Time
+            - 0.05 * torch.abs(omega - self.prev_omega)       # Smoothness
+            - 1.5 * torch.clamp(0.35 - min_scan, min=0.0)     # Unsafe distance
         )
         reward = torch.where(dist < GOAL_TOL, reward + 20.0, reward)
         reward = torch.where(min_scan < COLLISION_DIST, reward - 25.0, reward)
@@ -194,7 +194,7 @@ class JetBotNavEnv(DirectRLEnv):
         n = len(env_ids)
         device = self.device
 
-        # 随机起点（含朝向）与终点（至少相距 1.5m）
+        # Random start (including heading) and goal (at least 1.5 m apart)
         lo, hi = ROOM_BOUNDS
         start_xy = torch.rand((n, 2), device=device) * (hi - lo) + lo
         yaw = (torch.rand(n, device=device) * 2 - 1) * math.pi
@@ -207,7 +207,7 @@ class JetBotNavEnv(DirectRLEnv):
 
         self.goal_pos[env_ids] = goal_xy
 
-        # 写机器人位姿（世界系 = env 原点 + 房内局部坐标）
+        # Write robot pose (world frame = env origin + local room coordinates)
         origins = self.scene.env_origins[env_ids]
         pos_w = origins.clone()
         pos_w[:, 0] += start_xy[:, 0]
@@ -219,7 +219,7 @@ class JetBotNavEnv(DirectRLEnv):
         self.robot.write_root_pose_to_sim(torch.cat([pos_w, quat_w], dim=1), env_ids=env_ids)
         self.robot.write_root_velocity_to_sim(torch.zeros((n, 6), device=device), env_ids=env_ids)
 
-        # 初始化 prev 状态
+        # Initialize previous state
         pos_local = start_xy
         self.prev_dist[env_ids] = torch.linalg.norm(goal_xy - pos_local, dim=1)
         self.prev_omega[env_ids] = 0.0

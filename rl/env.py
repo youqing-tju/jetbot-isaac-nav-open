@@ -1,7 +1,7 @@
-"""JetBot 导航 Gymnasium 环境（headless Isaac Sim 内直接训练，不走 ROS2）。
+"""JetBot navigation Gymnasium environment (direct training in headless Isaac Sim, without ROS2).
 
-注意：使用方必须先创建 SimulationApp，再 import 本模块
-（见 train.py / evaluate.py 的开头顺序）。
+Caller must create SimulationApp before importing this module
+(see ordering in train.py / evaluate.py).
 """
 
 import sys
@@ -29,7 +29,7 @@ from scenes import build_scene, update_dynamic_obstacles  # noqa: E402
 
 N_BINS = 64
 OBS_DIM = N_BINS + 5
-COLLISION_DIST = 0.16   # 激光最小距离低于此值视为碰撞（JetBot 半径约 0.11 + 裕度）
+COLLISION_DIST = 0.16   # Minimum scan distance below this threshold is a collision (JetBot radius ~0.11 + margin)
 GOAL_TOL = 0.25
 
 
@@ -39,7 +39,7 @@ def _yaw_from_quat(quat_wxyz) -> float:
 
 
 class JetBotNavEnv(gym.Env):
-    """观测: 64 维激光分箱 + 目标(距离, sin, cos) + (v, w)；动作: (v, w) 连续。"""
+    """Observation: 64 LiDAR bins + goal (distance, sin, cos) + (v, w); action: continuous (v, w)."""
 
     metadata = {"render_modes": []}
 
@@ -49,7 +49,7 @@ class JetBotNavEnv(gym.Env):
         scene_name: str = "room",
         reward_cfg: RewardConfig = None,
         max_steps: int = 500,
-        control_decimation: int = 6,   # 60Hz 物理 / 6 = 10Hz 控制
+        control_decimation: int = 6,   # 60 Hz physics / 6 = 10 Hz control
         sensor_noise_std: float = 0.01,
         domain_randomization: bool = True,
         gpu_physics: bool = False,
@@ -65,7 +65,7 @@ class JetBotNavEnv(gym.Env):
         self._render = render
 
         if gpu_physics:
-            # PhysX GPU 管线：刚体/关节求解卸载到显卡，CPU 留给采样
+            # PhysX GPU pipeline: offload rigid body/joint solving to GPU, leave CPU for sampling
             import omni.usd
             from pxr import PhysxSchema
 
@@ -80,7 +80,7 @@ class JetBotNavEnv(gym.Env):
         world.reset()
 
         self.observation_space = spaces.Box(0.0, 1.0, shape=(OBS_DIM,), dtype=np.float32)
-        # 速度/目标方位维度允许负值
+        # Velocity/goal bearing dimensions may be negative
         self.observation_space.low[-5:] = -1.0
         self.action_space = spaces.Box(
             low=np.array([-MAX_LINEAR_VEL, -MAX_ANGULAR_VEL], dtype=np.float32),
@@ -104,7 +104,7 @@ class JetBotNavEnv(gym.Env):
 
         if self.domain_randomization:
             start = self._rng.uniform([xmin, ymin], [xmax, ymax])
-            while True:  # 目标至少离起点 1.5m
+            while True:  # Goal at least 1.5 m from start
                 goal = self._rng.uniform([xmin, ymin], [xmax, ymax])
                 if np.linalg.norm(goal - start) > 1.5:
                     break
@@ -171,7 +171,7 @@ class JetBotNavEnv(gym.Env):
         obs = self._obs(scan=scan, v=float(lin[0]), w=float(ang[2]))
         return obs, reward, terminated, truncated, info
 
-    # ---------------- 内部 ----------------
+    # ---------------- Internals ----------------
 
     def _reward(self, dist, collided, reached, w, min_scan):
         from rewards import compute_step_reward
@@ -195,7 +195,7 @@ class JetBotNavEnv(gym.Env):
         return build_observation(scan, pos[:2], yaw, self._goal, v, w)
 
     def _scatter_obstacles(self, exclude, keep_clear=0.8):
-        """把场景里的静态障碍随机重摆，避开出生点/目标点。"""
+        """Randomly reposition static obstacles, avoiding spawns and goals."""
         xmin, xmax, ymin, ymax = self.scene_spec.bounds
         i = 0
         while True:

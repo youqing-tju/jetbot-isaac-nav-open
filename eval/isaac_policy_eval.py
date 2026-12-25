@@ -30,9 +30,9 @@ sys.path.insert(0, REPO)
 
 MASK_BEAMS = np.array([24, 25, 26, 27, 332, 333, 334, 335])
 ROBOT_RADIUS = 0.12
-# 到达判据：主口径 0.35m（与阶段二验收一致）。0.2 仅用于和 2D 评测对齐，
-# 两个都写进 summary，避免"同一批数据三种答案"（Nav2 xy_goal_tolerance=0.15
-# / 本脚本旧值 0.2 / 报告口径 0.35）。
+# Arrival threshold: primary 0.35 m (matches phase-two acceptance). 0.2 is only for comparison with 2D evaluation.
+# Write both into the summary to avoid three answers for one dataset (Nav2 xy_goal_tolerance=0.15
+# / old script value 0.2 / report threshold 0.35).
 GOAL_TOL_DEFAULT = 0.35
 GOAL_TOL_HIST = 0.2
 
@@ -44,7 +44,7 @@ def main():
     ap.add_argument('--tag', required=True)
     ap.add_argument('--max-sim-seconds', type=float, default=300.0)
     ap.add_argument('--goal-tol', type=float, default=GOAL_TOL_DEFAULT,
-                    help='主判据（默认 0.35，与阶段二验收一致）')
+                    help='Primary criterion (default 0.35, matching phase-two acceptance)')
     ap.add_argument('--out-dir', default=os.path.join(REPO, 'eval', 'results'))
     args = ap.parse_args()
 
@@ -63,7 +63,7 @@ def main():
     mask[MASK_BEAMS] = False
 
     def on_amcl(m):
-        # AMCL 自报位姿（map 帧）-> world，用于和 odom 真值对比（终点缺口构成分析）
+        # AMCL-reported pose (map) -> world for comparison with odom ground truth (endpoint error decomposition).
         p = m.pose.pose
         mx, my = p.position.x, p.position.y
         wx, wy, _ = map_to_world(mx, my, 0.0)

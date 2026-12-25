@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""在 c_office_lite 上安装机器人前向 RGB 相机，冻结为 scene/c_office_rgb_v1.usd。
+"""Install a forward-facing RGB camera on c_office_lite and freeze as scene/c_office_rgb_v1.usd.
 
-相机挂在 /World/jetbot（机器人根节点）下，随机器人平移/旋转。
-局部基（机器人坐标系）：
-  camera X(右)  -> 机器人 -Y
-  camera Y(上)  -> 机器人 +Z
-  camera Z(后)  -> 机器人 -X   （即 -Z 朝机器人 +X，水平前视）
-安装位置：机器人原点前 0.09 m、上 0.10 m。
-分辨率 640x480，焦距 16 mm，水平/垂直光圈 20.955/15.716 mm。
+Camera is attached beneath /World/jetbot (robot root), following robot translation and rotation.
+Local basis (robot frame):
+  camera X (right) -> robot -Y
+  camera Y (up) -> robot +Z
+  camera Z (back) -> robot -X (i.e. -Z faces robot +X, level forward view)
+Mounting position: 0.09 m ahead of robot origin and 0.10 m above.
+Resolution 640x480, focal length 16 mm, horizontal/vertical aperture 20.955/15.716 mm.
 """
 from __future__ import annotations
 import math
@@ -29,12 +29,12 @@ def main():
     cam.CreateVerticalApertureAttr(15.716)
     cam.CreateClippingRangeAttr(Gf.Vec2f(0.05, 200.0))
     cam.CreateProjectionAttr(UsdGeom.Tokens.perspective)
-    # 行向量约定：前 3 行是 camera 局部 X/Y/Z 在机器人坐标系的像
+    # Row-vector convention: first three rows are local camera X/Y/Z expressed in robot frame.
     m = Gf.Matrix4d(0.0, -1.0, 0.0, 0.0,
                     0.0, 0.0, 1.0, 0.0,
                     -1.0, 0.0, 0.0, 0.0,
                     0.09, 0.0, 0.13, 1.0)
-    # 下俯 5°：绕相机 X 轴 -5°
+    # Pitch down 5 degrees: -5 degrees around camera X axis.
     c, s5 = math.cos(math.radians(5.0)), math.sin(math.radians(5.0))
     rx = Gf.Matrix4d(1, 0, 0, 0,
                      0, c, -s5, 0,

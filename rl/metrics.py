@@ -1,13 +1,13 @@
-"""评测指标：纯 Python，本地可单测。
+"""Evaluation metrics: pure Python, unit-testable locally.
 
-指标定义（对齐任务书 h) 条目）：
-- success_rate       到达率
-- collision_rate     碰撞率
-- avg_path_length    成功局平均路径长度（m）
-- avg_duration       成功局平均耗时（s）
-- spl                Success weighted by Path Length，导航界标准综合指标
-- smoothness         成功局平均 |Δω|（角速度变化率，越低越平滑）
-- avg_min_clearance  全局平均最小激光距离（m，安全裕度）
+Metric definitions (matching original specification item h):
+ - success_rate       arrival rate
+ - collision_rate     collision rate
+ - avg_path_length    mean path length of successful trials (m)
+ - avg_duration       mean successful-trial duration (s)
+ - spl                Success weighted by Path Length, standard navigation metric
+ - smoothness         mean |delta omega| for successful trials (lower is smoother)
+ - avg_min_clearance  mean minimum scan distance across trials (m, safety margin)
 """
 
 from dataclasses import dataclass, field
@@ -17,17 +17,17 @@ from dataclasses import dataclass, field
 class EpisodeResult:
     success: bool
     collided: bool
-    path_length: float          # 轨迹总长（m）
-    duration: float             # 耗时（s）
-    shortest_path: float        # 起终点直线距离（SPL 分母）
-    min_clearance: float        # 本局最小激光距离（m）
-    angular_jerks: list = field(default_factory=list)  # 每步 |Δω|
+    path_length: float          # Total trajectory length (m)
+    duration: float             # Duration (s)
+    shortest_path: float        # Straight-line start-goal distance (SPL denominator)
+    min_clearance: float        # Minimum scan distance in this trial (m)
+    angular_jerks: list = field(default_factory=list)  # Per-step |delta omega|
 
 
 def aggregate(episodes) -> dict:
     n = len(episodes)
     if n == 0:
-        raise ValueError("没有可聚合的 episode")
+        raise ValueError("No episodes to aggregate")
     succ = [e for e in episodes if e.success]
 
     spl = sum(

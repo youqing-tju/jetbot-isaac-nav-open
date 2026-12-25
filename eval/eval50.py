@@ -3,8 +3,8 @@
 
 Two diagonal directions x 25 episodes each, deterministic obstacle phase via
 fixed reset seeds:
-  dir A  左下->右上: (0.0,-2.2) -> (7.2, 2.3)
-  dir B  右上->左下: (7.2, 2.3) -> (0.0,-2.2)
+  dir A  lower left -> upper right: (0.0,-2.2) -> (7.2, 2.3)
+  dir B  upper right -> lower left: (7.2, 2.3) -> (0.0,-2.2)
 
 Metrics per episode: success / collision / path efficiency (travelled / beeline)
 / min clearance (min over steps of min scan range) / steps.  Grouped stats per
@@ -28,8 +28,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 
 MAP = os.path.join(REPO, 'factory_slam', 'maps', 'factory_map_nav.yaml')
-DIR_A = ((0.0, -2.2), (7.2, 2.3))    # 左下 -> 右上
-DIR_B = ((7.2, 2.3), (0.0, -2.2))    # 右上 -> 左下
+DIR_A = ((0.0, -2.2), (7.2, 2.3))    # lower left -> upper right
+DIR_B = ((7.2, 2.3), (0.0, -2.2))    # upper right -> lower left
 EP_SEED0 = 20000                     # fixed eval seeds => fixed obstacle phases
 N_PER_DIR = 25
 

@@ -1,14 +1,14 @@
-"""DWB vs RL 对比实验驱动器（跑在系统 ROS2 Humble 侧）。
+"""DWB vs RL comparison benchmark driver (runs with system ROS2 Humble).
 
-流程（对每个 scene x method x trial）：
-  1. 通过 /goal_pose 发布目标点（两种方法接口统一）；
-  2. 监听 /odom 记录轨迹，监听 /rl_nav/result（RL）或距离判定（DWB）判定结局；
-  3. 汇总写 results/<时间戳>.csv。
+Procedure (for each scene x method x trial):
+  1. Publish a goal via /goal_pose (shared interface);
+  2. Record the trajectory on /odom; determine outcome via /rl_nav/result (RL) or distance (DWB);
+  3. Aggregate results in results/<timestamp>.csv.
 
-用法（前置：仿真 + 对应 launch 已在跑）:
+Usage (prerequisite: simulation and corresponding launch running):
     python3 benchmarks/run_benchmark.py --method rl --trials 20 --out benchmarks/results
     python3 benchmarks/run_benchmark.py --method dwb --trials 20 --out benchmarks/results
-DWB 模式需要 nav.launch.py（完整 Nav2）；RL 模式需要 rl_nav.launch.py。
+DWB requires nav.launch.py (full Nav2); RL requires rl_nav.launch.py.
 """
 
 import argparse
@@ -27,7 +27,7 @@ from std_msgs.msg import String
 
 
 class TrialRunner(Node):
-    """单局执行：发目标 -> 记录轨迹 -> 等结果。RL 局由 /rl_nav/result 判终。"""
+    """Execute one trial: publish goal, record trajectory, await result; RL uses /rl_nav/result."""
 
     def __init__(self, method: str, timeout: float):
         super().__init__(f"benchmark_{method}")
@@ -53,7 +53,7 @@ class TrialRunner(Node):
         goal.header.frame_id = "map"
         goal.pose.position.x, goal.pose.position.y = float(goal_xy[0]), float(goal_xy[1])
         goal.pose.orientation.w = 1.0
-        # 连发几次确保订阅方收到（新订阅者建立连接有延迟）
+        # Publish several times to ensure receipt (new subscriber connections take time).
         for _ in range(5):
             self.goal_pub.publish(goal)
             rclpy.spin_once(self, timeout_sec=0.2)
@@ -63,7 +63,7 @@ class TrialRunner(Node):
             rclpy.spin_once(self, timeout_sec=0.1)
             if self.method == "rl" and self.rl_outcome is not None:
                 break
-            # DWB 模式：靠距离判定（课程规模够用，省去 BT action 集成）
+            # DWB: use distance threshold (adequate for this benchmark; no BT action integration).
             if self.method == "dwb" and self.path:
                 if math.dist(self.path[-1][:2], goal_xy) < 0.3:
                     break
@@ -107,7 +107,7 @@ def main():
 
     rows = []
     for i in range(args.trials):
-        # room 场景可通行区内随机起终点（与 rl/env.py 的采样范围一致）
+        # Random start/goal in traversable room region (matches rl/env.py sampling).
         start = rng.uniform([-2.6, -2.6], [2.6, 2.6])
         while True:
             goal = rng.uniform([-2.6, -2.6], [2.6, 2.6])
@@ -125,7 +125,7 @@ def main():
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
-    print(f"[bench] 已写入 {csv_path}")
+    print(f"[bench] Written {csv_path}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 激光数据统计：看最小距离分布，判断是否有自遮挡幻影障碍
+# LiDAR statistics: minimum distance distribution to identify phantom self-occlusion obstacles.
 source /opt/ros/humble/setup.bash
 python3 - <<'EOF'
 import time

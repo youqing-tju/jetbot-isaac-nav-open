@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""用 ROS /clock 读取 Isaac 仿真时间（timeline.get_current_time() 在本机返回 0）。
+"""Read Isaac simulation time from ROS /clock (timeline.get_current_time() returned 0 locally).
 
-ROS 2 bridge 的 /clock 由 IsaacReadSimulationTime 发布，等价于仿真时间。
+ROS 2 bridge /clock is published by IsaacReadSimulationTime and equals simulation time.
 """
 from __future__ import annotations
 

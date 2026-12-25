@@ -1,14 +1,14 @@
-"""ROS2 桥：在 Isaac Sim 内部用 rclpy 直接发/收话题。
+"""ROS2 bridge: publish/subscribe directly via rclpy within Isaac Sim.
 
-不走 OmniGraph，原因：OmniGraph 节点连线的 Python API 在 Isaac Sim 各版本间
-变动最大，而 rclpy 的 API 是稳定的。前提是启用 Isaac Sim 自带的内部 ROS2 库
-（isaacsim.ros2.bridge 扩展），与系统 ROS2 Humble 之间靠 DDS 通信。
+Avoid OmniGraph because its Python node-wiring API changes substantially across Isaac Sim versions,
+while rclpy remains stable. Enable the bundled ROS2 library
+(isaacsim.ros2.bridge extension) to communicate over DDS with system ROS2 Humble.
 
-话题表（与 jetbot_navigation / jetbot_rl_controller 的参数一一对应）：
-  发布: /scan (LaserScan), /odom (Odometry), /tf (odom->base_link),
+Topic table (matches parameters in jetbot_navigation / jetbot_rl_controller):
+  Publish: /scan (LaserScan), /odom (Odometry), /tf (odom->base_link),
         /tf_static (base_link->laser_frame / camera_link),
         /camera/rgb/image_raw, /camera/depth/image_raw
-  订阅: /cmd_vel (Twist)
+  Subscribe: /cmd_vel (Twist)
 """
 
 import numpy as np
@@ -29,7 +29,7 @@ FRAME_CAMERA = "camera_link"
 
 
 class JetBotBridge(Node):
-    """每个仿真 step 由外部驱动：publish_* + spin_once 收 /cmd_vel。"""
+    """Each simulation step is externally driven: publish_* and spin_once for /cmd_vel."""
 
     def __init__(self, publish_camera: bool = True):
         super().__init__("jetbot_bridge")
@@ -44,19 +44,19 @@ class JetBotBridge(Node):
         self._cmd = Twist()
         self.create_subscription(Twist, "/cmd_vel", self._on_cmd, 10)
         self._publish_static_tf()
-        self.get_logger().info("jetbot_bridge 就绪：/scan /odom /tf 发布中，/cmd_vel 已订阅")
+        self.get_logger().info("jetbot_bridge ready: publishing /scan /odom /tf, subscribed to /cmd_vel")
 
-    # ---------------- 订阅 ----------------
+    # ---------------- Subscription ----------------
 
     def _on_cmd(self, msg: Twist) -> None:
         self._cmd = msg
 
     @property
     def cmd_vel(self):
-        """(linear_x, angular_z)，供主循环写入轮速。"""
+        """(linear_x, angular_z), used by the main loop to set wheel speeds."""
         return self._cmd.linear.x, self._cmd.angular.z
 
-    # ---------------- 发布 ----------------
+    # ---------------- Publication ----------------
 
     def publish_scan(self, ranges: np.ndarray) -> None:
         msg = LaserScan()
@@ -77,7 +77,7 @@ class JetBotBridge(Node):
         odom.header.frame_id = FRAME_ODOM
         odom.child_frame_id = FRAME_BASE
         odom.pose.pose.position.x, odom.pose.pose.position.y, odom.pose.pose.position.z = map(float, pos)
-        # Isaac Sim 四元数是 (w, x, y, z)，ROS 是 (x, y, z, w)
+        # Isaac Sim quaternion order is (w, x, y, z); ROS uses (x, y, z, w).
         odom.pose.pose.orientation.x = float(quat[1])
         odom.pose.pose.orientation.y = float(quat[2])
         odom.pose.pose.orientation.z = float(quat[3])
@@ -119,10 +119,10 @@ class JetBotBridge(Node):
         d.data = depth.astype(np.float32).tobytes()
         self.depth_pub.publish(d)
 
-    # ---------------- 内部 ----------------
+    # ---------------- Internals ----------------
 
     def _publish_static_tf(self) -> None:
-        """base_link -> 传感器坐标系的静态变换（与 jetbot.py 里的挂载位置一致）。"""
+        """Static transform from base_link to sensor frame (matches mounting pose in jetbot.py)."""
         transforms = []
         for child, xyz in ((FRAME_LASER, (0.0, 0.0, 0.30)), (FRAME_CAMERA, (0.10, 0.0, 0.12))):
             tf = TransformStamped()

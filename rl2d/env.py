@@ -33,18 +33,18 @@ LOOKAHEAD = 0.8             # hybrid sub-goal distance along the global path
 REPLAN_CTE = 0.6            # hybrid: replan the A* path once off-track beyond this
 REPLAN_MIN_INTERVAL = 10    # steps between replans (A* cost bound)
 
-# 动态障碍（2026-10-11 定稿：静态仅服务建图，训练/评测必含动态）：
-# 与 Isaac 场景 movable_obstacle_1 同走廊同尺寸（x 2.5-3.5，厚 0.5），
-# 中心沿 y 往返 y∈[-0.5,1.0]、速度 1.0 m/s（三角波，load_factory.py 同参数），
-# 每 episode 随机初始相位。逐帧 stamp 进占据栅格 → 同时进入 360 束 scan 与碰撞判定。
+# Dynamic obstacles (2026-10-11 decision: static only for mapping; training/evaluation require dynamics):
+# Same corridor and dimensions as Isaac scene movable_obstacle_1 (x 2.5-3.5, thickness 0.5),
+# center traverses y in [-0.5,1.0] at 1.0 m/s (triangle wave, same parameters as load_factory.py),
+# random phase per episode. Stamp into grid each frame -> enters both 360-beam scan and collision checks.
 DYN_BOX_X = (2.5, 3.5)      # world-frame corridor footprint
 DYN_BOX_SY = 0.5            # box depth (y extent)
 DYN_Y_RANGE = (-0.5, 1.0)   # centre travel range (Isaac Y_MIN/Y_MAX)
 DYN_SPEED = 1.0             # m/s along y
-DYN_EXCLUDE_MARGIN = 0.25   # static boxes / start / goal 与走廊的隔离余量
+DYN_EXCLUDE_MARGIN = 0.25   # Margin separating static boxes / start / goal from corridor
 
-# B 方案「绕行走廊」：规划用图把可动障碍整段走廊封死（A* 直接绕行），
-# 感知用图保持真实（只有当前实际障碍）——避免给策略喂幻影墙。
+# Method B corridor detour: planner map blocks full moving-obstacle corridor (A* detours),
+# while perception map contains only actual current obstacles to avoid phantom walls.
 CORRIDOR_BLOCK_BOX = (0.5 * (DYN_BOX_X[0] + DYN_BOX_X[1]),
                       0.5 * (DYN_Y_RANGE[0] + DYN_Y_RANGE[1]),
                       DYN_BOX_X[1] - DYN_BOX_X[0],
@@ -345,12 +345,12 @@ class FactoryNavEnv(gym.Env):
 
         reward = 5.0 * (self.prev_dist - dist)          # progress on the true distance
         self.prev_dist = dist
-        # 抗站桩约束（平行项目 v1 教训）：站桩 max_steps 步的总时间罚必须 >= 碰撞罚，
-        # 否则 PPO 会学成"原地不动"——不动的亏损比撞车还小。
-        reward -= 0.02                                   # time: 600 步站桩 = -12 > 碰撞 -10
-        # 反站桩加强（2026-10-10 夜诊断：hybrid 在"移动不闭合≈站桩且更差"的景观里
-        # 收敛到 v≈0 局部最优——ep1/ep2 mean_v 0.04）。爬行罚让静止单价 -0.07/步
-        # （600 步 -42 远超碰撞 -10），保证"动起来"严格优于"站着"。
+        # Anti-stalling constraint (parallel project v1 lesson): total time penalty for max_steps of standing still >= collision penalty,
+        # otherwise PPO learns not to move because stalling is cheaper than collision.
+        reward -= 0.02                                   # time: 600 stationary steps = -12 versus collision -10
+        # Stronger anti-stall (2026-10-10 diagnosis: hybrid landscape where movement without progress was worse than standing still
+        # converged to v~0 local optimum -- ep1/ep2 mean_v 0.04). Crawl penalty makes standing still cost -0.07/step
+        # (600 steps = -42, much worse than collision -10), making movement strictly preferable to stalling.
         if v < 0.1:
             reward -= 0.05
         reward -= 0.05 * abs(w - getattr(self, '_w_prev', 0.0))  # smoothness
@@ -358,7 +358,7 @@ class FactoryNavEnv(gym.Env):
         if self.mode == 'hybrid' and self.cte_penalty:
             reward -= 0.1 * min(self._cte(), 0.5)        # stay near the global path
         if success:
-            reward += 20.0                               # 到达奖须显著压过单局时间成本
+            reward += 20.0                               # Arrival reward must substantially outweigh episode time costs.
         if collision:
             reward -= 10.0
 

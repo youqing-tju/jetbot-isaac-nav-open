@@ -3,12 +3,12 @@ from pxr import UsdGeom, Gf
 
 # =========================================================
 # Isaac Sim 4.5
-# moving_obstacle_1 沿 Y 轴往复移动
+# moving_obstacle_1 moves back and forth along Y axis
 #
-# X：保持当前值不变
+# X: preserve current value
 # Y：-0.5 ~ 1.0 m
-# Z：保持当前值不变
-# 速度：1 m/s
+# Z: preserve current value
+# Speed: 1 m/s
 # =========================================================
 
 OBSTACLE_PATH = "/World/moving_obstacle_1"
@@ -21,9 +21,9 @@ stage = omni.usd.get_context().get_stage()
 prim = stage.GetPrimAtPath(OBSTACLE_PATH)
 
 if not prim.IsValid():
-    raise RuntimeError("找不到障碍物: " + OBSTACLE_PATH)
+    raise RuntimeError("Obstacle not found: " + OBSTACLE_PATH)
 
-# 直接找已有的 Translate Op，避免 XformCommonAPI 警告
+# Find existing Translate Op directly to avoid XformCommonAPI warnings
 xformable = UsdGeom.Xformable(prim)
 ops = xformable.GetOrderedXformOps()
 
@@ -34,9 +34,9 @@ for op in ops:
         break
 
 if translate_op is None:
-    raise RuntimeError("没有找到 xformOp:translate")
+    raise RuntimeError("Missing xformOp:translate")
 
-# 读取当前坐标
+# Read current coordinates
 pos = translate_op.Get()
 if pos is None:
     pos = Gf.Vec3d(3.0, 0.0, 0.5)
@@ -45,19 +45,19 @@ X = float(pos[0])
 Y = float(pos[1])
 Z = float(pos[2])
 
-# 如果当前 Y 超出范围，先放回范围内
+# If current Y is out of range, move it back into range first
 if Y < Y_MIN:
     Y = Y_MIN
 elif Y > Y_MAX:
     Y = Y_MAX
 
-direction = 1  # 1: Y增大；-1: Y减小
+direction = 1  # 1: increasing Y; -1: decreasing Y
 
-print("找到障碍物:", OBSTACLE_PATH)
-print("X 固定:", X)
-print("Y 范围:", Y_MIN, "到", Y_MAX)
-print("Z 固定:", Z)
-print("速度:", SPEED, "m/s")
+print("Obstacle found:", OBSTACLE_PATH)
+print("X fixed:", X)
+print("Y range:", Y_MIN, "to", Y_MAX)
+print("Z fixed:", Z)
+print("Speed:", SPEED, "m/s")
 
 
 def move_obstacle(event):
@@ -65,7 +65,7 @@ def move_obstacle(event):
 
     timeline = omni.timeline.get_timeline_interface()
 
-    # 只有 Play 时才移动
+    # Move only during playback
     if not timeline.is_playing():
         return
 
@@ -80,11 +80,11 @@ def move_obstacle(event):
         Y = Y_MIN
         direction = 1
 
-    # X、Z不变，只改Y
+    # Change only Y; preserve X and Z
     translate_op.Set(Gf.Vec3d(X, Y, Z))
 
 
-# 注册每帧更新
+# Register per-frame update
 app = omni.kit.app.get_app()
 
 subscription = app.get_update_event_stream().create_subscription_to_pop(
@@ -93,6 +93,6 @@ subscription = app.get_update_event_stream().create_subscription_to_pop(
 )
 
 print("--------------------------------")
-print("Y轴往复移动脚本已启动")
-print("现在点击 Play")
+print("Y-axis back-and-forth motion script started")
+print("Click Play now")
 print("--------------------------------")

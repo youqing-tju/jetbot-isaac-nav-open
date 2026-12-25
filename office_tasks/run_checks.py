@@ -72,5 +72,5 @@ if __name__ == '__main__':
             writer.writerow(row)
             out.flush()
             passed += int(row[1])
-            print(row[0], '到达',row[1], '碰撞',row[2], '等待秒数',row[5], flush=True)
-        print(f'参考脚本到达 {passed}/15；结果目录 {folder}')
+            print(row[0], 'arrived',row[1], 'collision',row[2], 'wait_seconds',row[5], flush=True)
+        print(f'Reference script reached {passed}/15; results directory {folder}')

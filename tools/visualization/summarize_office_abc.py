@@ -16,10 +16,10 @@ from office_nav.evaluation.office_abc import summarize_abc
 
 
 MODE_LABELS = {
-    "A": "Nav2 经典导航",
-    "B": "Nav2 常规控制加 PPO 局部接管",
-    "C": "路线引导 PPO 全程轮控",
-    "C-final": "终点直给 PPO 全程轮控",
+    "A": "Nav2 Conventional navigation",
+    "B": "Nav2 Conventional control with PPO local takeover",
+    "C": "Route-guided PPO wheel control throughout",
+    "C-final": "Direct final-goal PPO wheel control throughout",
 }
 
 
@@ -44,11 +44,11 @@ def write_summary(results, output):
                 **row,
             })
     lines = [
-        "# Office A/B/C 对照结果",
+        "# Office A/B/C comparison results",
         "",
-        "严格成功共用 3 cm、2°、0.01 m/s、0.02 rad/s 和 0.5 s 驻留合同。Nav2 action 成功单独记录。",
+        "Strict success uses the shared contract: 3 cm, 2°, 0.01 m/s, 0.02 rad/s and 0.5 s hold. Nav2 action success is recorded separately.",
         "",
-        "| 模式 | 说明 | 严格成功 | Nav2 成功 | 碰撞 | 超时 | 平均仿真时间 |",
+        "| Mode | Description | Strict success | Nav2 success | Collision | Timeout | Mean sim duration |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for mode, row in summary["modes"].items():

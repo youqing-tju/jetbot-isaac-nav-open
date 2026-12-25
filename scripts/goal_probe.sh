@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 导航冒烟测试：发目标点 (2.2, 2.2)，跟踪 /odom 位置变化，判定是否到达
+# Navigation smoke test: publish goal (2.2, 2.2), track /odom position, determine arrival.
 source /opt/ros/humble/setup.bash
 source /home/admin/jetbot-isaac-nav/ros2_ws/install/setup.bash
 
@@ -22,7 +22,7 @@ goal.pose.position.x = 2.2
 goal.pose.position.y = 2.2
 goal.pose.orientation.w = 1.0
 
-# 等 DDS 发现完成再发（只发一次会因发现延迟丢失），发 3 次防丢
+# Wait for DDS discovery, publish three times to avoid loss due to discovery delays.
 t_wait = time.time()
 while pub.get_subscription_count() == 0 and time.time() - t_wait < 10:
     rclpy.spin_once(node, timeout_sec=0.2)
@@ -37,7 +37,7 @@ while time.time() - t0 < 90:
     rclpy.spin_once(node, timeout_sec=0.2)
     xy = state["xy"]
     now = time.time() - t0
-    if xy and now - last_print >= 1.0:   # 每秒打印一次，odom 是 235Hz
+    if xy and now - last_print >= 1.0:   # Print once per second; odom is 235 Hz.
         last_print = now
         d = math.dist(xy, (2.2, 2.2))
         print(f"t={now:5.1f}s pos=({xy[0]:6.2f},{xy[1]:6.2f}) dist_to_goal={d:.2f}", flush=True)

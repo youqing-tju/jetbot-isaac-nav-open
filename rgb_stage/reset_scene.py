@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""复位机器人与推车（Isaac --exec，事件驱动）。
+"""Reset robot and cart (Isaac --exec, event-driven).
 
-环境变量：
-    RESET_PHASE             推车初始相位 0..1（默认取配置里的 cart.phase）
-    JETBOT_SETTLE_SECONDS   物理稳定等待秒数（默认 1.0，不计入任务时间）
-输出：
+Environment variables:
+    RESET_PHASE             initial cart phase 0..1 (default cart.phase in configuration)
+    JETBOT_SETTLE_SECONDS   physics settling seconds (default 1.0, excluded from task time)
+Output:
     rgb_stage/logs/reset_scene.json
 """
 from __future__ import annotations
@@ -63,7 +63,7 @@ async def main():
             'cart': {'phase': phase, 'state': ctrl.state, 'x': round(ctrl.x, 3),
                      'lane_y': ctrl.lane_y, 'active': ctrl.active},
             'settle_seconds': SETTLE_S,
-            'settle_kind': 'physics_stable_wait（不计入任务时间）',
+            'settle_kind': 'physics_stable_wait (excluded from task time)',
             'task_start_sim_time': clock.now() if clock.now() is not None else -1.0,
         }
         with open(os.path.join(LOG_DIR, 'reset_scene.json'), 'w') as fh:

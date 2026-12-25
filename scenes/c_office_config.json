@@ -1,6 +1,6 @@
 {
-  "name": "C 环境：GRScenes 商业办公场景",
-  "source": "README.md §3 候选 C（GRScenes / InternUtopia，场景 ID MWF4WLIKTIFZIAABAAAAAEA8）",
+  "name": "Environment C: GRScenes commercial office",
+  "source": "Original design, candidate C (GRScenes / InternUtopia, scene ID MWF4WLIKTIFZIAABAAAAAEA8)",
   "scene": "/home/admin/jetbot-isaac-nav/scenes/c_office_v1.usd",
   "grscenes_root": "/opt/jetbot/GRScenes/commercial_scenes",
   "grscenes_scene": "/opt/jetbot/GRScenes/commercial_scenes/scenes/MWF4WLIKTIFZIAABAAAAAEA8_usd/start_result_navigation.usd",
@@ -71,12 +71,12 @@
     "base_z": 0.0,
     "phase": 0.0,
     "control_file": "/tmp/jetbot_c_obstacle_ctl.json",
-    "note": "推车从东侧进入中间通道，停在 (1.11,-10.56) 约 8 s（正对机器人路线），再驶离"
+    "note": "Cart enters middle aisle from east, stops at (1.11,-10.56) for about 8 s (blocking robot route), then exits"
   },
   "collisions": {
     "base_meshes": 105,
     "furniture_boxes": 95,
-    "note": "GRScenes 原场景无碰撞；本环境为墙/地/天花加了 mesh 碰撞，家具用不可见包围盒碰撞。"
+    "note": "Original GRScenes scene has no collision; this environment adds mesh collision to walls/floor/ceiling and invisible bounding-box collisions to furniture."
   },
   "topics": {
     "clock": "/clock",
@@ -92,7 +92,7 @@
     "rmw": "rmw_fastrtps_cpp",
     "use_sim_time": true
   },
-  "license_note": "GRScenes 数据 CC BY-NC-SA 4.0，仅项目内使用，禁止再分发。",
+  "license_note": "GRScenes data: CC BY-NC-SA 4.0. Internal project use only; do not redistribute.",
   "scene_lite": "/home/admin/jetbot-isaac-nav/scenes/c_office_lite.usd",
   "route": [
     [

@@ -46,10 +46,10 @@ def main():
     banks = [read_bank(args.suites / f"{role}.json", expected_split=role)
              for role in ("train", "validation")]
     banks.append(generate_bank("test", seed=2026120599, per_family=2))
-    captions = ("并行训练", "开发验证", "未见布局示意")
-    titles = ("空路与停稳", "低箱", "推车", "双障碍", "多段路线")
+    captions = ("Parallel training", "Development validation", "Unseen layout example")
+    titles = ("Clear route and stop", "Low box", "Cart", "Two obstacles", "Multi-stage route")
     figure, axes = plt.subplots(3, 5, figsize=(13.9, 6.0), layout="constrained")
-    figure.suptitle("轻量 Lab 随机化任务样例", fontsize=16)
+    figure.suptitle("Lightweight Lab randomized task examples", fontsize=16)
     for index, bank in enumerate(banks):
         for j, family in enumerate(FAMILIES):
             task = next(task for task in bank["tasks"] if task["family"] == family)
@@ -62,10 +62,10 @@ def main():
             if index == 2:
                 panel.set_xlabel("X (m)", fontsize=9)
     figure.legend(handles=(
-        Line2D([], [], color="#236aa4", ls="--", label="静态图路线"),
-        Line2D([], [], color="#33816f", label="几何可通行路线"),
-        Patch(color="#bd4567", label="低箱"),
-        Patch(color="#d28c15", alpha=.4, label="推车扫掠区"),
+        Line2D([], [], color="#236aa4", ls="--", label="Static map route"),
+        Line2D([], [], color="#33816f", label="Geometrically traversable route"),
+        Patch(color="#bd4567", label="Low box"),
+        Patch(color="#d28c15", alpha=.4, label="Cart swept area"),
     ), loc="outside lower center", ncols=4)
     figure.savefig(args.out, dpi=165)
     plt.close(figure)

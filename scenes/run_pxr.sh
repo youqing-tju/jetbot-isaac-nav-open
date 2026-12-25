@@ -1,6 +1,6 @@
 #!/bin/bash
-# 用 Isaac Sim 自带的 OpenUSD 库运行纯 pxr 脚本（不启动仿真器）。
-# 与 factory_slam/run_pxr.sh 相同思路，供 scenes/ 下的场景构建脚本使用。
+# Run pure pxr scripts with Isaac Sim bundled OpenUSD libraries (no simulator).
+# Same approach as factory_slam/run_pxr.sh, for scene construction scripts under scenes/.
 set -e
 ISAAC="${JETBOT_ISAAC:-/home/admin/isaacsim}"
 USD_LIBS=$(ls -d "$ISAAC"/extscache/omni.usd.libs-*/ 2>/dev/null | head -1)

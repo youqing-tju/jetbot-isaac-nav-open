@@ -69,21 +69,21 @@ def phase_at(row, task, complete):
     travelling = "#235673", "#dfeaf1"
     obstacle = "#78521d", "#f3e7d3"
     if row["simulation_s"] == 0.0:
-        return "起点就绪", *travelling
+        return "Start ready", *travelling
     if complete:
-        return ("碰撞终止", "#973e2a", "#f4ded4") if row["collision"] else ("任务完成", "#08594e", "#cfece2")
+        return ("Collision stop", "#973e2a", "#f4ded4") if row["collision"] else ("Task complete", "#08594e", "#cfece2")
     if row["hold_s"] > 0:
-        return "保持停稳", "#08594e", "#d8eee7"
+        return "Hold stop", "#08594e", "#d8eee7"
     if row["position_error_m"] < 0.18:
-        return "终点对正与减速", "#145568", "#e0eef1"
+        return "Align and slow", "#145568", "#e0eef1"
     gates = row["gate_pass_s"]
     if "cart" not in gates and math.dist(task["cart"]["block_xy"], row["xy"]) < 1.55:
         if sum(row["commanded_wheel_rad_s"]) < -.5:
-            return "倒车让行", *obstacle
-        return "动态推车与让行", *obstacle
+            return "Reverse to yield", *obstacle
+        return "Yield to cart", *obstacle
     if "cart" in gates and "box" not in gates and row["box_clearance_m"] < .75:
-        return "绕行静态低箱", *obstacle
-    return "驶向目标", *travelling
+        return "Avoid low box", *obstacle
+    return "Driving to goal", *travelling
 
 
 def overlay_contact(overview, corners):
@@ -106,7 +106,7 @@ def overlay_contact(overview, corners):
     label_y = min(height - 40, max(6, tip_y - 26))
     draw.line((tip_x, tip_y, label_x, label_y + 15), fill="#ffe1b5", width=3)
     draw.rounded_rectangle((label_x, label_y, label_x + 144, label_y + 32), 6, fill="#713c24")
-    text(draw, (label_x + 72, label_y + 16), "桌子碰撞盒", 19, color="#ffffff", bold=True, anchor="mm")
+    text(draw, (label_x + 72, label_y + 16), "Desk collider", 19, color="#ffffff", bold=True, anchor="mm")
     return Image.alpha_composite(overview.convert("RGBA"), overlay).convert("RGB")
 
 
@@ -176,7 +176,7 @@ def compose(args):
         "libx264", "-threads", "4", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
         "-movflags", "+faststart", str(temporary),
     ]
-    base = base_layout(args.case_name, title=args.title, note="实跑轨迹回放  /  仿真 1×")
+    base = base_layout(args.case_name, title=args.title, note="Recorded trajectory playback  /  Simulation 1×")
     duration = samples[-1]["simulation_s"]
     total_frames = 0
     with overview_input as left, onboard_input as right, subprocess.Popen(encoder, stdin=subprocess.PIPE) as video:
@@ -192,7 +192,7 @@ def compose(args):
                 )
                 frame = render_views(
                     base, overview, onboard, row, row["simulation_s"], duration, markers,
-                    badge=phase_at(row, task, last), footer="橙色线框为桌子的物理碰撞盒" if contact else None,
+                    badge=phase_at(row, task, last), footer="Orange outline marks desk collision box" if contact else None,
                 )
                 if i == 0:
                     frame.save(args.out.with_name(args.out.stem + "-start.jpg"), quality=94)

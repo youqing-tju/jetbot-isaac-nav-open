@@ -1,7 +1,7 @@
 #!/bin/bash
-# 发布相机静态 TF：
+# Publish static camera TF:
 #   base_link -> camera_link           (x=0.09, z=0.13, pitch=-5°)
-#   camera_link -> camera_optical_frame (ROS 光学系: x右 y下 z前)
+#    camera_link -> camera_optical_frame (ROS optical frame: x right, y down, z forward)
 source /opt/ros/humble/setup.bash
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-43}"
 export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"

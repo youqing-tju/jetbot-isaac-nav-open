@@ -1,6 +1,6 @@
-"""Isaac Lab 环境构建二分定位探针：逐级加组件，看死在哪一级。
+"""Probe Isaac Lab environment construction incrementally to isolate failures.
 
-用法: /home/admin/isaacsim/python.sh isaaclab_ext/probe_scene.py [--lidar]
+Usage: /home/admin/isaacsim/python.sh isaaclab_ext/probe_scene.py [--lidar]
 """
 
 import argparse
@@ -24,7 +24,7 @@ import omni.usd  # noqa: E402
 from isaaclab_ext.make_room_mesh import build_room_prim  # noqa: E402
 
 build_room_prim(omni.usd.get_context().get_stage(), 4, 7.0)
-print("[probe] 房间网格就绪", flush=True)
+print("[probe] Room mesh ready", flush=True)
 
 import isaaclab.sim as sim_utils  # noqa: E402
 from isaaclab.assets import ArticulationCfg  # noqa: E402
@@ -55,7 +55,7 @@ class ProbeCfg(InteractiveSceneCfg):
     )
 
 
-# InteractiveScene 需要 SimulationContext 已存在（它内部取 instance().device）
+# InteractiveScene requires an existing SimulationContext (it reads instance().device internally)
 import isaaclab.sim as sim_mod  # noqa: E402
 
 sim = sim_mod.SimulationContext(sim_mod.SimulationCfg(dt=1.0 / 30.0))
@@ -77,18 +77,18 @@ if args.lidar:
         mesh_prim_paths=["/World/Rooms"],
         debug_vis=False,
     )
-    print("[probe] 配置含激光雷达", flush=True)
+    print("[probe] LiDAR included in configuration", flush=True)
 
 scene = InteractiveScene(ProbeCfg())
-print("[probe] InteractiveScene 构建完成", flush=True)
+print("[probe] InteractiveScene constructed", flush=True)
 
 sim.reset()
 scene.update(dt=sim.get_physics_dt())
-print("[probe] sim.reset + scene.update 完成", flush=True)
+print("[probe] sim.reset + scene.update completed", flush=True)
 
 if args.lidar:
     hits = scene["lidar"].data.ray_hits_w
-    print(f"[probe] 雷达命中张量: {hits.shape}", flush=True)
+    print(f"[probe] LiDAR hit tensor: {hits.shape}", flush=True)
 
 print("[probe] ALL_OK", flush=True)
 app.close()

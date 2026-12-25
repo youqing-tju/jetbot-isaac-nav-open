@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""离屏渲染 C 环境效果图（不弹窗口）。
+"""Render candidate C views off-screen (no window).
 
-生成两张图到 docs/img/：
-  c_office_top.png     去掉天花板的 3/4 俯瞰
-  c_office_inside.png  室内人眼高度视角
+Generate two images in docs/img/:
+  c_office_top.png     three-quarter overhead view without ceiling
+  c_office_inside.png  interior eye-level view
 
-运行（与启动脚本同一套环境变量，便于 MDL 解析）::
+Run with same environment variables as launcher for MDL resolution::
 
     source /opt/ros/humble/setup.bash
     export MDL_SYSTEM_PATH=...
@@ -57,8 +57,8 @@ async def main():
         await app.next_update_async()
     stage = ctx.get_stage()
 
-    # 俯瞰要看到室内，先把天花板隐藏（只影响本次渲染）
-    pass  # 保持场景原始照明
+    # Hide ceiling for overhead interior view (affects this render only)
+    pass  # Preserve original scene lighting
 
     os.makedirs(OUT, exist_ok=True)
     views = {
@@ -87,7 +87,7 @@ async def main():
         if files:
             shutil.copyfile(files[-1], os.path.join(OUT, name + '.png'))
             print(f'VIS_WROTE {OUT}/{name}.png', flush=True)
-    # 同步一次渲染结果
+    # Synchronize rendering result once
     for _ in range(2):
         await app.next_update_async()
     print('VIS_DONE', flush=True)

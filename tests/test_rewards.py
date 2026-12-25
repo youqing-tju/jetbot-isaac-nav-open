@@ -1,6 +1,6 @@
-"""rl/rewards.py 单元测试：不依赖 Isaac Sim / ROS2，本地可跑。
+"""rl/rewards.py unit tests: run locally without Isaac Sim / ROS2.
 
-运行: python -m unittest discover tests -v   （仓库根目录）
+Run: python -m unittest discover tests -v (repository root)
 """
 
 import sys
@@ -75,7 +75,7 @@ class TestDownsampleScan(unittest.TestCase):
 
     def test_min_pooling_keeps_obstacle(self):
         scan = np.full(360, 8.0)
-        scan[100] = 0.2  # 单个窄障碍
+        scan[100] = 0.2  # Single narrow obstacle
         out = downsample_scan(scan)
         self.assertAlmostEqual(float(out.min()), 0.2 / 8.0, places=5)
 

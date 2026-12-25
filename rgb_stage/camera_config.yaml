@@ -1,24 +1,24 @@
-# 机载 RGB 相机配置（冻结版本 rgb_v1.0，2026-11-23）
+# Onboard RGB camera configuration (frozen rgb_v1.0, 2026-11-23)
 camera:
   name: front_rgb
   prim: /World/jetbot/front_rgb
-  parent: /World/jetbot            # 跟随机器人根节点移动/旋转
+  parent: /World/jetbot            # Follows robot root translation and rotation
   type: perspective
   resolution: [640, 480]           # width, height
-  fps: 30                          # 仿真 30 Hz 下每帧渲染
+  fps: 30                          # Render every frame at 30 Hz simulation
   color_format: RGB8
-  encoding: png                    # 样本落盘；ROS 为 sensor_msgs/Image rgb8
+  encoding: png                    # Sample output; ROS is sensor_msgs/Image rgb8
   focal_length_mm: 16.0
   horizontal_aperture_mm: 20.955
   vertical_aperture_mm: 15.716
   clipping_range_m: [0.05, 200.0]
 
   mount:
-    translation_m: [0.09, 0.0, 0.13]   # 机器人根节点前 9 cm、上 13 cm（离地 0.25 m）
-    pitch_deg: -5.0                     # 下俯 5°
+    translation_m: [0.09, 0.0, 0.13]   # 9 cm ahead of robot root and 13 cm above (0.25 m above ground)
+    pitch_deg: -5.0                     # Pitch down 5 degrees
     yaw_deg: 0.0
     roll_deg: 0.0
-    note: 前向机载视角，非第三人称；车体/雷达在相机后方，不遮挡
+    note: Forward onboard view, not third person; chassis/LiDAR behind camera, no occlusion
 
   intrinsics:
     fx: 488.66
@@ -28,13 +28,13 @@ camera:
     width: 640
     height: 480
     model: pinhole
-    note: "fx = focal/h_aper*width; fy = focal/v_aper*height；无畸变"
+    note: "fx = focal/h_aper*width; fy = focal/v_aper*height; no distortion"
 
   frames:
     camera_link:
-      meaning: 相机安装系（x 前、y 左、z 上），相对 base_link 下俯 5°
+      meaning: Camera mount frame (x forward, y left, z up), pitched down 5 degrees relative to base_link
     camera_optical_frame:
-      meaning: ROS 光学系（x 右、y 下、z 前），图像/CameraInfo 的 frame_id
+      meaning: ROS optical frame (x right, y down, z forward), image/CameraInfo frame_id
   tf:
     - parent: base_link
       child: camera_link

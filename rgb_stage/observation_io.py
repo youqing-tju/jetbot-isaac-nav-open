@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""观测读取库：RGB + 激光 + 机器人位姿 + 仿真时间。
+"""Observation library: RGB + LiDAR + robot pose + simulation time.
 
-在 Isaac Sim 进程内使用（read_observation.py 会演示）：
+Use within Isaac Sim process (see read_observation.py example):
     io = ObservationIO(stage, cfg)
     await io.init()
     obs = await io.read()
     obs['rgb']      # (480,640,4) uint8, RGBA
-    obs['lidar']    # (N,3) float32, 米, lidar 坐标系
+    obs['lidar']    # (N,3) float32, meters, lidar frame
     obs['robot']    # x,y,z,yaw_deg
-    obs['sim_time'] # 秒
+    obs['sim_time'] # seconds
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def _as_rgb_array(data):
 
 
 def _as_lidar(data):
-    """兼容 RTX LiDAR scan buffer 的几种返回格式。"""
+    """Support several RTX LiDAR scan-buffer return formats."""
     if isinstance(data, dict):
         pts = data.get('data')
         if pts is None:

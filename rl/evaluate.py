@@ -1,8 +1,8 @@
-"""策略评测：加载训练好的模型，在仿真里跑 N 局，输出指标 JSON。
+"""Policy evaluation: load a trained model, run N simulated episodes, output metrics JSON.
 
-用法:
+Usage:
     /home/admin/isaacsim/python.sh rl/evaluate.py --model runs/.../best_model.zip --scene factory --episodes 50
-    # 可视化观看策略表现（云桌面 GUI）:
+    # Visualize policy performance (cloud desktop GUI):
     DISPLAY=:1 /home/admin/isaacsim/python.sh rl/evaluate.py --model ... --render
 """
 
@@ -22,7 +22,7 @@ def main():
     p.add_argument("--scene", default="room", choices=["room", "factory"])
     p.add_argument("--episodes", type=int, default=50)
     p.add_argument("--algo", default="ppo", choices=["ppo", "sac"])
-    p.add_argument("--render", action="store_true", help="开 GUI 窗口实时观看策略")
+    p.add_argument("--render", action="store_true", help="Open GUI window to observe policy in real time")
     args = p.parse_args()
 
     from isaacsim import SimulationApp
@@ -36,7 +36,7 @@ def main():
     from rl.metrics import EpisodeResult, aggregate
 
     world = World(stage_units_in_meters=1.0)
-    # 保留域随机化以测泛化，但用固定种子序列保证可复现。
+    # Retain domain randomization for generalization testing but fix seed sequence for reproducibility.
     env = JetBotNavEnv(world, scene_name=args.scene, render=args.render)
     model = (PPO if args.algo == "ppo" else SAC).load(args.model)
 
@@ -52,7 +52,7 @@ def main():
             obs, _, terminated, truncated, info = env.step(action)
             done = terminated or truncated
             if args.render:
-                # 渲染模式下放慢到实时，才能看清
+                # Slow rendering mode to real time for visibility
                 time.sleep(max(0.0, step_dt - (time.perf_counter() - t0)))
         stats = info.get("episode_stats") or {}
         episodes.append(EpisodeResult(**stats))
@@ -62,7 +62,7 @@ def main():
     out = Path(args.model).parent / f"eval_{args.scene}_{args.episodes}.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    print(f"[eval] 已写入 {out}")
+    print(f"[eval] Written to {out}")
 
     simulation_app.close()
 

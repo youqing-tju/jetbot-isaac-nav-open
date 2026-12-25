@@ -1,8 +1,8 @@
-"""观测构建——必须与 rl/rewards.py 中的 downsample_scan / build_observation 保持一致。
+"""Observation construction must match downsample_scan / build_observation in rl/rewards.py.
 
-为什么复制一份而不是 import：训练跑在 Isaac Sim 的 Python 3.11 里，
-本节点跑在系统 ROS2 的 Python 3.10 里，两个解释器不共享包路径。
-tests/test_obs_parity.py 锁住两边行为一致。
+Why copy rather than import: training runs in Isaac Sim Python 3.11,
+while this node runs in system ROS2 Python 3.10; interpreters do not share package paths.
+tests/test_obs_parity.py verifies parity between both implementations.
 """
 
 import numpy as np

@@ -76,7 +76,7 @@ def main():
             if info["cart_state"] != seen[-1]:
                 seen.append(info["cart_state"])
         assert seen[:5] == ["enter","stop","exit","idle","enter"], seen
-        print("推车完成一个周期：进入、停车、驶离、隐藏、再次进入")
+        print("Cart completed one cycle: entered, stopped, exited, hidden, entered again")
         c = env.cart
         env.start = (c["block_x"], c["lane_y"]-0.60, math.pi/2)
         env.phase = 0.8
@@ -87,13 +87,13 @@ def main():
         obs, _ = env.reset(seed=1)
         blocked = float(obs[180])*SCAN_MAX
         assert env.cart_state()[0] == "stop" and 0.30 < blocked < 0.50 and blocked < clear
-        print(f"车头正前方激光：推车隐藏时 {clear:.2f} 米，堵路时 {blocked:.2f} 米")
+        print(f"LiDAR directly ahead: cart hidden {clear:.2f} m, aisle blocked {blocked:.2f} m")
         for _ in range(40):
             _, _, done, _, info = env.step((0.12,0))
             if done:
                 break
         assert info["collision"] and info["cart_state"] == "stop", info
-        print("主动向推车行驶，已检测到碰撞。CART_CHECK_PASS")
+        print("Drove toward cart and detected collision. CART_CHECK_PASS")
     finally:
         env.close()
 

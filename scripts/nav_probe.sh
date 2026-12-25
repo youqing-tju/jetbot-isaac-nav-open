@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 通用导航探针: bash nav_probe.sh <goal_x> <goal_y>
-# 用 NavigateToPose action（明确反馈），跟踪 map 系位姿、判定到达
+# General navigation probe: bash nav_probe.sh <goal_x> <goal_y>
+# Use NavigateToPose action (explicit feedback), track map-frame pose and arrival.
 source /opt/ros/humble/setup.bash
 source /home/admin/jetbot-isaac-nav/ros2_ws/install/setup.bash
 
-GX=${1:?用法: nav_probe.sh <x> <y>}
+GX=${1:?Usage: nav_probe.sh <x> <y>}
 GY=${2:?}
 
 GX=$GX GY=$GY python3 - <<'EOF'
@@ -23,7 +23,7 @@ TransformListener(tf_buffer, node)
 gx, gy = float(os.environ["GX"]), float(os.environ["GY"])
 
 client = ActionClient(node, NavigateToPose, "navigate_to_pose")
-print("等 navigate_to_pose action server...", flush=True)
+print("Waiting for navigate_to_pose action server...", flush=True)
 if not client.wait_for_server(timeout_sec=15):
     print("RESULT: NO_SERVER", flush=True)
     raise SystemExit(1)
@@ -34,14 +34,14 @@ goal.pose.header.stamp = node.get_clock().now().to_msg()
 goal.pose.pose.position.x, goal.pose.pose.position.y = gx, gy
 goal.pose.pose.orientation.w = 1.0
 
-print(f"发送目标 ({gx}, {gy})", flush=True)
+print(f"Sending goal ({gx}, {gy})", flush=True)
 accept_future = client.send_goal_async(goal)
 rclpy.spin_until_future_complete(node, accept_future, timeout_sec=15)
 handle = accept_future.result()
 if handle is None or not handle.accepted:
     print("RESULT: REJECTED", flush=True)
     raise SystemExit(1)
-print("目标已被接受，导航中", flush=True)
+print("Goal accepted; navigating", flush=True)
 
 result_future = handle.get_result_async()
 t0 = time.time()
@@ -60,7 +60,7 @@ while time.time() - t0 < 90:
             x, y = tf.transform.translation.x, tf.transform.translation.y
             print(f"t={now:5.1f}s map_pos=({x:6.2f},{y:6.2f}) dist={math.dist((x, y), (gx, gy)):.2f}", flush=True)
         except Exception as exc:
-            print(f"t={now:5.1f}s tf 不可用: {exc}", flush=True)
+            print(f"t={now:5.1f}s tf unavailable: {exc}", flush=True)
 else:
     print("RESULT: TIMEOUT", flush=True)
 node.destroy_node()

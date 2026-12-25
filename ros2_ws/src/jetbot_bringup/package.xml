@@ -2,7 +2,7 @@
 <package format="3">
   <name>jetbot_bringup</name>
   <version>0.1.0</version>
-  <description>JetBot 导航 launch 编排：建图 / 经典导航 / RL 导航</description>
+  <description>JetBot launch orchestration for mapping / conventional navigation / RL navigation</description>
   <maintainer email="youqing@example.com">youqing</maintainer>
   <license>MIT</license>
 

@@ -17,6 +17,6 @@ setup(
     zip_safe=True,
     maintainer="youqing",
     maintainer_email="youqing@example.com",
-    description="JetBot launch 编排",
+    description="JetBot launch orchestration",
     license="MIT",
 )

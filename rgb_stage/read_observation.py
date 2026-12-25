@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""最小观测读取示例（Isaac --exec，事件驱动）。
+"""Minimal observation read example (Isaac --exec, event-driven).
 
-打开冻结场景 → 复位机器人/推车 → 物理稳定等待 → 读一组
-RGB + 激光 + 机器人位姿 + 仿真时间 → 落盘 samples/reset_XX/。
+Open frozen scene -> reset robot/cart -> wait for physics settling -> read a set of
+RGB + LiDAR + robot pose + simulation time -> write samples/reset_XX/.
 
-用 update 回调驱动，保证 Isaac 主循环继续跑、仿真时间正常推进；
-不要用 rep.orchestrator.step_async()（会暂停 timeline，导致时间为 0、激光为空）。
+Drive with update callbacks to keep Isaac main loop running and simulation time advancing.
+Do not use rep.orchestrator.step_async() (pauses timeline, producing zero time and empty LiDAR).
 
-环境变量：
-    JETBOT_PHASES="0.0,0.35,0.5"   每组观测对应的推车初始相位
-    JETBOT_SAMPLE_DIR=...          输出目录（默认 rgb_stage/samples）
-    JETBOT_SETTLE_SECONDS=1.0      物理稳定等待（仿真秒）
+Environment variables:
+    JETBOT_PHASES="0.0,0.35,0.5"    initial cart phase for each observation set
+    JETBOT_SAMPLE_DIR=...          output directory (default rgb_stage/samples)
+    JETBOT_SETTLE_SECONDS=1.0      physics settling wait (simulation seconds)
 """
 from __future__ import annotations
 

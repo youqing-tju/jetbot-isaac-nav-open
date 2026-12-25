@@ -1,11 +1,11 @@
-"""RL 局部导航节点。
+"""RL local navigation node.
 
-工作方式：
-1. 订阅 /goal_pose（rviz 的 "2D Goal Pose" 或 benchmark 脚本发布）；
-2. 调 planner_server 的 ComputePathToPose 拿全局路径（沿用 Nav2 全局规划，不重新发明轮子）；
-3. 10Hz 控制循环：在全局路径上取 lookahead 点作为局部目标，
-   构建与训练一致的观测喂给 PPO 策略，输出 /cmd_vel；
-4. 到达 / 超时 / 卡死时发布结果到 /rl_nav/result（benchmark 汇总用）。
+Workflow:
+1. Subscribe to /goal_pose (rviz "2D Goal Pose" or benchmark publication);
+2. Request global path via planner_server ComputePathToPose (reuse Nav2 global planning);
+3. 10 Hz control loop: choose lookahead point on global path as local goal,
+   build observation matching training, run PPO policy and publish /cmd_vel;
+4. Publish result to /rl_nav/result on arrival / timeout / stall (benchmark summary).
 """
 
 import json
@@ -25,11 +25,11 @@ from std_msgs.msg import String
 
 from .observation import build_observation
 
-LOOKAHEAD_DIST = 0.6       # 局部目标 lookahead（m）
+LOOKAHEAD_DIST = 0.6       # Local goal lookahead (m)
 GOAL_TOL = 0.25
 CONTROL_PERIOD = 0.1       # 10Hz
-MAX_EPISODE_TIME = 120.0   # 单局硬超时（s）
-STALL_TIME = 8.0           # 位移停滞判定时长（s）
+MAX_EPISODE_TIME = 120.0   # Hard episode timeout (s)
+STALL_TIME = 8.0           # Displacement stall duration threshold (s)
 STALL_DIST = 0.05
 
 
@@ -45,16 +45,16 @@ class RLControllerNode(Node):
 
         model_path = self.get_parameter("model_path").get_parameter_value().string_value
         if not model_path:
-            raise RuntimeError("必须提供 model_path 参数（SB3 .zip 权重）")
+            raise RuntimeError("model_path parameter required (SB3 .zip weights)")
         from stable_baselines3 import PPO
 
         self.policy = PPO.load(model_path)
-        self.get_logger().info(f"策略已加载: {model_path}")
+        self.get_logger().info(f"Policy loaded: {model_path}")
 
         self.scan = None
         self.odom = None
-        self.plan = None            # [(x, y), ...] 全局路径（odom 系）
-        self.goal = None            # (x, y) 最终目标
+        self.plan = None            # [(x, y), ...] global path (odom frame)
+        self.goal = None            # (x, y) final goal
         self.t_start = None
         self._last_progress_xy = None
         self._stall_since = None
@@ -67,7 +67,7 @@ class RLControllerNode(Node):
         self.plan_client = ActionClient(self, ComputePathToPose, "compute_path_to_pose")
         self.create_timer(CONTROL_PERIOD, self._control_loop)
 
-    # ---------------- 回调 ----------------
+    # ---------------- Callbacks ----------------
 
     def _on_scan(self, msg):
         self.scan = np.asarray(msg.ranges, dtype=np.float32)
@@ -78,12 +78,12 @@ class RLControllerNode(Node):
                      msg.twist.twist.linear.x, msg.twist.twist.angular.z)
 
     def _on_goal(self, msg):
-        """收到新目标：请求全局路径，随后进入跟踪状态。"""
+        """New goal received: request global path then enter tracking state."""
         self.goal = (msg.pose.position.x, msg.pose.position.y)
         self.t_start = self.get_clock().now()
         self._last_progress_xy = None
         self._stall_since = None
-        self.get_logger().info(f"收到目标 {self.goal}，请求全局路径")
+        self.get_logger().info(f"Received goal {self.goal}; requesting global path")
 
         req = ComputePathToPose.Goal()
         req.goal = msg
@@ -95,7 +95,7 @@ class RLControllerNode(Node):
     def _on_plan_response(self, future):
         goal_handle = future.result()
         if not goal_handle.accepted:
-            self.get_logger().warn("planner_server 拒绝了路径请求")
+            self.get_logger().warn("planner_server rejected the path request")
             self._finish("rejected")
             return
         result_future = goal_handle.get_result_async()
@@ -104,13 +104,13 @@ class RLControllerNode(Node):
     def _on_plan_result(self, future):
         result = future.result()
         if result.status != GoalStatus.STATUS_SUCCEEDED:
-            self.get_logger().warn(f"全局规划失败，status={result.status}")
+            self.get_logger().warn(f"Global planning failed,status={result.status}")
             self._finish("plan_failed")
             return
         self.plan = [(p.pose.position.x, p.pose.position.y) for p in result.result.path.poses]
-        self.get_logger().info(f"全局路径到手，{len(self.plan)} 个路点")
+        self.get_logger().info(f"Global path received, {len(self.plan)} waypoints")
 
-    # ---------------- 控制循环 ----------------
+    # ---------------- Control loop ----------------
 
     def _control_loop(self):
         if self.goal is None or self.plan is None or self.odom is None or self.scan is None:
@@ -134,12 +134,12 @@ class RLControllerNode(Node):
         action, _ = self.policy.predict(obs, deterministic=True)
 
         cmd = Twist()
-        cmd.linear.x = float(np.clip(action[0], 0.0, 0.26))   # 部署不倒退
+        cmd.linear.x = float(np.clip(action[0], 0.0, 0.26))   # No reverse in deployment
         cmd.angular.z = float(np.clip(action[1], -2.0, 2.0))
         self.cmd_pub.publish(cmd)
 
     def _lookahead_point(self, robot_xy):
-        """全局路径上距机器人 LOOKAHEAD_DIST 的最远点；快到终点时直接给终点。"""
+        """Farthest point within LOOKAHEAD_DIST on global path; use final goal when near it."""
         best = self.plan[-1]
         for pt in reversed(self.plan):
             if np.linalg.norm(np.asarray(pt) - robot_xy) >= LOOKAHEAD_DIST:
@@ -164,8 +164,8 @@ class RLControllerNode(Node):
         self.result_pub.publish(String(data=json.dumps({
             "outcome": outcome, "duration": elapsed, "goal": list(self.goal) if self.goal else None,
         })))
-        self.get_logger().info(f"导航结束: {outcome} ({elapsed:.1f}s)")
-        self.cmd_pub.publish(Twist())  # 停车
+        self.get_logger().info(f"Navigation ended: {outcome} ({elapsed:.1f}s)")
+        self.cmd_pub.publish(Twist())  # Stop robot
         self.goal = None
         self.plan = None
 

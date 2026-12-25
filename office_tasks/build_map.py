@@ -21,7 +21,7 @@ def build(layout, config, output):
     occupied = (x < x_min) | (x > x_max) | (y < y_min) | (y > y_max)
     boxes = re.findall(r'def Cube "(box_\d{4}|wall_[xy][01]|box_gap2)"[^{}]*\{([^{}]+)\}', scene)
     if len(boxes) != 86:
-        raise ValueError("Office v1 预期有 81 个家具盒、4 段外墙和 1 个纸箱，请核对场景版本。")
+        raise ValueError("Office v1 expects 81 furniture boxes, 4 outer wall segments and 1 carton; check scene version.")
     half_cell = resolution / 2
     for _, block in boxes:
         def vector(name):

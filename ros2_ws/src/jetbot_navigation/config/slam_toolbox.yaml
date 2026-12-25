@@ -1,4 +1,4 @@
-# slam_toolbox 异步在线建图。坐标系与 isaacsim_ext/ros2_io.py 发布的一致。
+# slam_toolbox asynchronous online mapping. Frames match isaacsim_ext/ros2_io.py publications.
 slam_toolbox:
   ros__parameters:
     use_sim_time: false
@@ -7,16 +7,16 @@ slam_toolbox:
     map_frame: map
     base_frame: base_link
     scan_topic: /scan
-    # JetBot 慢速小车 + 8m 量程激光
+    # Slow JetBot + 8 m range LiDAR
     max_laser_range: 8.0
     resolution: 0.05
-    # 注意：阈值必须为 0。静止时 slam_toolbox 不处理新 scan，map->odom 的时间戳
-    # 会冻结在上一次处理时刻，Nav2 侧 TF 链查询报 extrapolation-into-past 直接拒动
-    # （真机实测踩过这个坑）。
+    # Thresholds must be 0. When stationary, slam_toolbox stops processing new scans, and map->odom timestamp
+    # freezes at last processing time, so Nav2 TF lookup fails extrapolation-into-past and refuses motion
+    # (observed during prior testing).
     minimum_travel_distance: 0.0
     minimum_travel_heading: 0.0
     scan_buffer_size: 10
-    # 回环检测对小场景建图质量帮助大，保持开启
+    # Loop closure improves small-scene map quality; keep it enabled.
     do_loop_closing: true
     loop_match_minimum_chain_size: 10
     map_update_interval: 2.0

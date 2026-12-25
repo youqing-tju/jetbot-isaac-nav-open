@@ -1,9 +1,9 @@
-"""建图模式：slam_toolbox 在线异步建图 + rviz。
+"""Mapping mode: slam_toolbox online asynchronous mapping + rviz.
 
-前置：run_sim.py 已在跑（提供 /scan /odom /tf）。
-用法: ros2 launch jetbot_bringup slam.launch.py
-键盘遥控另开终端: ros2 run teleop_twist_keyboard teleop_twist_keyboard
-存图: ros2 run nav2_map_server map_saver_cli -f maps/room
+Prerequisite: run_sim.py running (provides /scan /odom /tf).
+Usage: ros2 launch jetbot_bringup slam.launch.py
+Keyboard teleoperation in another terminal: ros2 run teleop_twist_keyboard teleop_twist_keyboard
+Save map: ros2 run nav2_map_server map_saver_cli -f maps/room
 """
 
 from ament_index_python.packages import get_package_share_directory

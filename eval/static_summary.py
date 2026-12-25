@@ -16,8 +16,8 @@ import os
 
 REPO = '/home/admin/jetbot-isaac-nav'
 RES = os.path.join(REPO, 'eval', 'results')
-NAMES = {'A': 'A 纯规则 (Nav2 + DWB)', 'B': 'B 规则+RL (A* + 策略)',
-         'C': 'C 纯 RL (策略直驱)'}
+NAMES = {'A': 'A Rule-based (Nav2 + DWB)', 'B': 'B Hybrid (A* + RL policy)',
+         'C': 'C Pure RL (direct policy control)'}
 
 
 def navlog_present(tag):
@@ -34,7 +34,7 @@ def main():
         plan = tag.split('_')[0]
         plans.setdefault(plan, []).append((tag, d))
 
-    print('| 方案 | n（轮次） | 成功@0.35 | 成功@0.2 | 终点误差 [m] | 最小间隙 [m] | 碰撞 | 仿真耗时 [s] |')
+    print('| Method | n (trials) | Success@0.35 | Success@0.2 | Endpoint error [m] | Min clearance [m] | Collisions | Sim duration [s] |')
     print('|---|---|---|---|---|---|---|---|')
     for plan in ('A', 'B', 'C'):
         rs = plans.get(plan, [])
@@ -58,13 +58,13 @@ def main():
         for tag, _ in rs:
             csv = os.path.join(RES, f'isaac_{tag}.csv')
             if not os.path.exists(csv):
-                missing.append(f'{tag}: CSV 缺失')
+                missing.append(f'{tag}: CSV missing')
             if not navlog_present(tag):
-                missing.append(f'{tag}: nav 日志缺失')
+                missing.append(f'{tag}: nav logs missing')
     if missing:
-        print('**缺口（未入库）：** ' + '; '.join(missing))
+        print('**Missing artifacts (not checked in):** ' + '; '.join(missing))
     else:
-        print('**缺口：无** —— 上表每一轮都有 CSV + summary.json + nav 记录。')
+        print('**No missing artifacts:** Every trial above has CSV + summary.json + nav records.')
 
 
 if __name__ == '__main__':

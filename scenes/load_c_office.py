@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Isaac Sim ``--exec`` 加载脚本：候选 C 环境（GRScenes 办公场景 + JetBot）。
+"""Isaac Sim ``--exec`` loading script: candidate C environment (GRScenes office + JetBot).
 
-职责与 B 环境一致：校验 prim、复位机器人、启停动态障碍、播放并写日志。
-动态障碍沿配置轴（x 或 y）三角波往复，支持运行中 pause/resume/reset/phase。
+Same responsibilities as environment B: verify prims, reset robot, control dynamic obstacles, play and log.
+Dynamic obstacle moves along configured x/y axis in a triangle wave; supports runtime pause/resume/reset/phase.
 
-环境变量
+Environment variables
 --------
-C_SCENE              场景 USD（默认 scenes/c_office_v1.usd）
-C_OBSTACLE_MODE      moving（默认）| static
-C_OBSTACLE_SPEED     速度 m/s（默认 0.5）
-C_OBSTACLE_PHASE     初始相位 0..1（默认 0）
-C_OBSTACLE_CTL       控制文件（默认 /tmp/jetbot_c_obstacle_ctl.json）
-C_AUTOPLAY           1=加载后自动播放（默认 1）
+C_SCENE              Scene USD (default scenes/c_office_v1.usd)
+C_OBSTACLE_MODE      moving (default) | static
+C_OBSTACLE_SPEED     Speed m/s (default 0.5)
+C_OBSTACLE_PHASE     Initial phase 0..1 (default 0)
+C_OBSTACLE_CTL       Control file (default /tmp/jetbot_c_obstacle_ctl.json)
+C_AUTOPLAY           1=autoplay after loading (default 1)
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def _cycle_times(p):
 
 
 def _apply_phase():
-    """phase 0..1 映射到一个完整周期：进入→停车→驶离→隐藏等待。"""
+    """Map phase 0..1 to a cycle: enter, stop, exit, wait hidden."""
     p = _obstacle_params()
     enter_t, exit_t, cycle = _cycle_times(p)
     t = (_state['phase'] % 1.0) * cycle
@@ -111,7 +111,7 @@ def _apply_phase():
 
 
 def _apply_obstacle(stage=None):
-    """把当前状态写到 USD（位置 + 显隐）。"""
+    """Write current state to USD (position + visibility)."""
     from pxr import Gf, UsdGeom
     p = _obstacle_params()
     stage = stage or omni.usd.get_context().get_stage()
@@ -173,23 +173,23 @@ def _on_update(event):
         if _state['x'] <= p['block_x']:
             _state['x'] = p['block_x']
             _state.update(state='stop', timer=0.0)
-            print('C_OBSTACLE: 推车停在通道中间（临时堵路）', flush=True)
+            print('C_OBSTACLE: Cart stopped in the aisle (temporary blockage)', flush=True)
     elif _state['state'] == 'stop':
         _state['timer'] += dt
         if _state['timer'] >= p['stop_s']:
             _state.update(state='exit')
-            print('C_OBSTACLE: 推车继续驶离', flush=True)
+            print('C_OBSTACLE: Cart resumes exiting', flush=True)
     elif _state['state'] == 'exit':
         _state['x'] -= p['speed'] * dt
         if _state['x'] <= p['exit_x']:
             _state['x'] = p['exit_x']
             _state.update(state='idle', timer=0.0, active=False)
-            print('C_OBSTACLE: 推车驶离，等待下一趟', flush=True)
+            print('C_OBSTACLE: Cart exited; waiting for next pass', flush=True)
     elif _state['state'] == 'idle':
         _state['timer'] += dt
         if _state['timer'] >= p['idle_s']:
             _state.update(state='enter', x=p['start_x'], timer=0.0, active=True)
-            print('C_OBSTACLE: 推车从东侧进入通道', flush=True)
+            print('C_OBSTACLE: Cart enters aisle from east', flush=True)
     _apply_obstacle()
 
 

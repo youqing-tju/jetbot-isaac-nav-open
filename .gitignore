@@ -4,7 +4,7 @@ reference_*/
 t0_route.csv
 passage_checks.csv
 
-# 本地实验产物（二进制权重/日志，不入库）
+# Local experiment outputs (binary weights/logs, not checked in)
 benchmarks/results/
 runs/
 

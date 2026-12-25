@@ -43,8 +43,8 @@ def run(task, rows):
             if done or timeout:
                 break
         passed = waiting > 0 and restarted and info["success"] and not info["collision"]
-        print(task, "PASS" if passed else "FAIL", f"等待 {waiting*DT:.1f} 秒",
-              "到达", info["success"], "碰撞", info["collision"])
+        print(task, "PASS" if passed else "FAIL", f"waited {waiting*DT:.1f} s",
+              "arrived", info["success"], "collision", info["collision"])
         return passed
     finally:
         env.close()
@@ -57,5 +57,5 @@ if __name__ == "__main__":
         rows.writerow(["task","step","sim_seconds","robot_x","robot_y","cart_state",
                        "cart_x","command_v","collision","success"])
         results = [run(task, rows) for task in ("T1","T2")]
-    print("轨迹文件", log)
+    print("Trajectory file", log)
     print("PASSAGE_CHECK_PASS" if all(results) else "PASSAGE_CHECK_FAIL")

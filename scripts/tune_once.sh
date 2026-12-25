@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 吞吐调参单次实验: bash tune_once.sh <n_envs> [decimation] [--gpu-physics]
-# 等到出现 3 条 fps 记录（最长 360 秒），取末条作为稳定吞吐，然后自动清理
+# Single throughput tuning run: bash tune_once.sh <n_envs> [decimation] [--gpu-physics]
+# Wait for three FPS records (up to 360 seconds), take last as steady throughput, then clean up.
 N=$1
 DECIM=${2:-3}
 EXTRA=${3:-}
@@ -11,7 +11,7 @@ setsid nohup env PYTHONUNBUFFERED=1 /home/admin/isaacsim/python.sh rl/train.py \
   --algo ppo --scene room --timesteps 100000000 --n-envs "$N" --decimation "$DECIM" $EXTRA \
   > "$LOG" 2>&1 < /dev/null &
 
-# 轮询：等第三条 fps（前两条含启动抖动）
+# Poll for third FPS record (first two include startup jitter).
 for i in $(seq 1 360); do
   sleep 1
   CNT=$(grep -ac 'fps' "$LOG" 2>/dev/null)

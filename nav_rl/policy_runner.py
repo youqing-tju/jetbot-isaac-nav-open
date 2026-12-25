@@ -125,7 +125,7 @@ class PolicyRunner(Node):
         obs = build_obs(self.ranges, goal[0], goal[1], ref[0], ref[1], ref[2], v, w)
         action, _ = self.model.predict(obs, deterministic=True)
         twist = Twist()
-        # 倒车开关：V_BACK=0 时与静态阶段权重完全兼容；JETBOT_ALLOW_REVERSE=1 打开展开
+        # Reverse switch: V_BACK=0 is compatible with all static-stage weights; JETBOT_ALLOW_REVERSE=1 enables reverse.
         twist.linear.x = float(np.clip(action[0], -V_BACK, V_MAX))
         twist.angular.z = float(np.clip(action[1], -1.5, 1.5))
         self.cmd_pub.publish(twist)

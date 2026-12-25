@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 诊断：发目标点，同时观察 /cmd_vel 和 /cmd_vel_nav 的实际内容
+# Diagnostic: publish goal while observing actual /cmd_vel and /cmd_vel_nav content.
 source /opt/ros/humble/setup.bash
 source /home/admin/jetbot-isaac-nav/ros2_ws/install/setup.bash
 

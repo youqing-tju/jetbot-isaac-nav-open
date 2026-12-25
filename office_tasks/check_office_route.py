@@ -12,7 +12,7 @@ def main():
     config = json.loads((REPO / "scenes/c_office_config.json").read_text())
     route = config["route"]
     if tuple(route[0]) != START[:2] or tuple(route[-1]) != GOAL:
-        sys.exit("场景起终点已变化，请核对配置。")
+        sys.exit("Scene start/goal changed; verify configuration.")
     env = OfficeT0(str(folder / "office.yaml"), fixed_episode={}, random_obstacles=False,
                    dynamic_obstacle=False, scan_noise=0, max_steps=2400)
     log = folder / "t0_route.csv"
@@ -34,8 +34,8 @@ def main():
                 rows.writerow([info["steps"], *info["pose_map"], index, info["collision"], info["success"]])
                 if done or timeout:
                     print("T0_ROUTE_PASS" if info["success"] else "T0_ROUTE_FAIL",
-                          "步数", info["steps"], "碰撞", info["collision"], "超时", timeout)
-                    print("轨迹文件", log)
+                          "steps", info["steps"], "collision", info["collision"], "timeout", timeout)
+                    print("Trajectory file", log)
                     break
         finally:
             env.close()

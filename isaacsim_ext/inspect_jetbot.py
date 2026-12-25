@@ -1,7 +1,7 @@
-"""JetBot 结构体检：打印底盘子树所有 prim 及其包围盒，找自遮挡元凶。
+"""Inspect JetBot structure: print all chassis subtree prims and bounding boxes to identify self-occlusion.
 
-用法: /home/admin/isaacsim/python.sh isaacsim_ext/inspect_jetbot.py
-headless 跑，输出打完就退出。
+Usage: /home/admin/isaacsim/python.sh isaacsim_ext/inspect_jetbot.py
+Run headless, exit after printing.
 """
 
 import sys
@@ -26,7 +26,7 @@ import numpy as np  # noqa: E402
 import omni.usd  # noqa: E402
 from pxr import UsdGeom  # noqa: E402
 
-# 雷达 prim 的实际变换与原始数据维度
+# Actual LiDAR prim transform and raw data dimensions
 lidar_prim = omni.usd.get_context().get_stage().GetPrimAtPath(handles.lidar_prim_path)
 print(f"=== lidar prim: {handles.lidar_prim_path}", flush=True)
 xf = UsdGeom.Xformable(lidar_prim)
@@ -38,7 +38,7 @@ raw = read_lidar(handles)
 print(f"lidar raw len={len(raw)} min={raw.min():.3f} max={raw.max():.3f} mean={raw.mean():.3f}", flush=True)
 
 stage = omni.usd.get_context().get_stage()
-print("=== JetBot 子树（带几何体的 prim，世界系包围盒）===", flush=True)
+print("=== JetBot subtree (geometry prims, world-frame bounding boxes) ===", flush=True)
 for prim in stage.Traverse():
     p = str(prim.GetPath())
     if not p.startswith("/World/JetBot"):
@@ -50,7 +50,7 @@ for prim in stage.Traverse():
         mn, mx = bbox.GetMin(), bbox.GetMax()
         print(f"{p}  z:[{mn[2]:.3f},{mx[2]:.3f}] x:[{mn[0]:.3f},{mx[0]:.3f}] y:[{mn[1]:.3f},{mx[1]:.3f}]", flush=True)
     except Exception as exc:
-        print(f"{p}  bbox失败: {exc}", flush=True)
+        print(f"{p}  bbox failed: {exc}", flush=True)
 
-print("=== 完成 ===", flush=True)
+print("=== Completed ===", flush=True)
 simulation_app.close()

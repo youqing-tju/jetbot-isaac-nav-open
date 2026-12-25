@@ -14,7 +14,7 @@ setup(
     zip_safe=True,
     maintainer="youqing",
     maintainer_email="youqing@example.com",
-    description="PPO 局部导航策略节点",
+    description="PPO local navigation policy node",
     license="MIT",
     entry_points={
         "console_scripts": [

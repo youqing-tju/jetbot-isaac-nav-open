@@ -1,10 +1,10 @@
-"""仿真步进微基准：量化物理/雷达/渲染各自的开销。
+"""Simulation stepping microbenchmark to measure individual physics/LiDAR/rendering costs.
 
-用法（headless）:
-    /home/admin/isaacsim/python.sh isaacsim_ext/bench_sim.py                 # 基线
-    /home/admin/isaacsim/python.sh isaacsim_ext/bench_sim.py --no-lidar      # 去掉雷达
-    /home/admin/isaacsim/python.sh isaacsim_ext/bench_sim.py --gpu-physics   # PhysX 上 GPU
-    /home/admin/isaacsim/python.sh isaacsim_ext/bench_sim.py --beams 360     # 雷达减半
+Usage (headless):
+    /home/admin/isaacsim/python.sh isaacsim_ext/bench_sim.py                 # baseline
+    /home/admin/isaacsim/python.sh isaacsim_ext/bench_sim.py --no-lidar      # without LiDAR
+    /home/admin/isaacsim/python.sh isaacsim_ext/bench_sim.py --gpu-physics   # PhysX on GPU
+    /home/admin/isaacsim/python.sh isaacsim_ext/bench_sim.py --beams 360     # half LiDAR beams
 """
 
 import argparse
@@ -16,8 +16,8 @@ p = argparse.ArgumentParser()
 p.add_argument("--no-lidar", action="store_true")
 p.add_argument("--gpu-physics", action="store_true")
 p.add_argument("--resolution", type=float, default=1.0,
-               help="雷达 horizontal_resolution，1.0=720点，2.0=360点")
-p.add_argument("--dt", type=float, default=1.0 / 30.0, help="物理步长")
+               help="LiDAR horizontal_resolution: 1.0 = 720 points, 2.0 = 360 points")
+p.add_argument("--dt", type=float, default=1.0 / 30.0, help="Physics time step")
 p.add_argument("--steps", type=int, default=900)
 args = p.parse_args()
 
@@ -50,7 +50,7 @@ if not args.no_lidar:
     add_lidar(handles, horizontal_resolution=args.resolution)
 world.reset()
 
-# 预热
+# Warm-up
 for _ in range(60):
     world.step(render=False)
 
@@ -62,6 +62,6 @@ for _ in range(args.steps):
         read_lidar(handles)
 elapsed = time.perf_counter() - t0
 print(f"BENCH steps={args.steps} wall={elapsed:.2f}s rate={args.steps/elapsed:.0f} steps/s "
-      f"({args.steps/elapsed*30:.0f}x 实时)", flush=True)
+      f"({args.steps/elapsed*30:.0f}x real-time)", flush=True)
 
 simulation_app.close()

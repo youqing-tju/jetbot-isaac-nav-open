@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""RGB 场景共用控制：机器人位姿复位、推车状态机、ROS 相机图、物理稳定等待。
+"""Shared RGB scene control: robot pose reset, cart state machine, ROS camera graph, physics settling.
 
-供 boot_scene.py / reset_scene.py / read_observation.py 复用，避免三套逻辑。
+Reused by boot_scene.py / reset_scene.py / read_observation.py to avoid duplicated logic.
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def set_robot_pose(stage, cfg):
 
 
 class CartController:
-    """推车：东侧进入 → 通道中间停 stop_s 秒 → 向西驶离 → 隐藏 idle_s 秒 → 下一趟。"""
+    """Cart: enter from east -> stop in aisle for stop_s seconds -> drive west -> hide for idle_s seconds -> repeat."""
 
     def __init__(self, cfg):
         c = cfg['cart']
@@ -109,7 +109,7 @@ class CartController:
 
 
 async def settle(app, frames=90):
-    """物理稳定等待：推进 N 帧，不计入正式任务时间。"""
+    """Physics settling: advance N frames, excluded from task time."""
     for _ in range(int(frames)):
         await app.next_update_async()
 
@@ -131,7 +131,7 @@ def robot_state(stage):
 
 def create_camera_graph(camera_path=CAMERA, width=W, height=H,
                         rgb_topic='/camera/rgb', info_topic='/camera/camera_info'):
-    """运行时创建 ROS 2 相机发布图：OnPlaybackTick → RenderProduct → CameraHelper(rgb/info)。"""
+    """Create ROS 2 camera publication graph at runtime: OnPlaybackTick -> RenderProduct -> CameraHelper(rgb/info)."""
     import omni.graph.core as og
     from pxr import Sdf
     keys = og.Controller.Keys

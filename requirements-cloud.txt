@@ -1,10 +1,10 @@
-# 云电脑系统 Python 3.10（ROS2 Humble 侧）依赖。
-# Isaac Sim/Lab 依赖使用对应镜像的 python.sh。联合训练实测版本见 docs/handover/joint_depth_avoidance_handoff.md。
-torch>=2.2            # Linux PyPI 默认带 CUDA，RTX 5880 (Ada) 可用
+# Cloud-computer system Python 3.10 dependencies (ROS2 Humble side).
+# Use corresponding image python.sh for Isaac Sim/Lab dependencies. Historical joint-training versions were recorded in the original handoff.
+torch>=2.2            # Linux PyPI includes CUDA by default; usable with RTX 5880 (Ada)
 stable-baselines3>=2.3
 gymnasium>=0.29
 tensorboard>=2.16
 pandas>=2.0
 matplotlib>=3.8
 numpy<3
-pyyaml>=6.0          # atomlib/mapio.py 读地图 yaml；office_tasks 与 rl2d 都依赖
+pyyaml>=6.0          # atomlib/mapio.py reads map YAML; office_tasks and rl2d depend on it

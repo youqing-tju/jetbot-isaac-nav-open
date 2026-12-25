@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(REPO, 'eval', 'results')
 METHODS = ['nav2', 'hybrid', 'e2e']
-METHOD_LABEL = {'nav2': 'Nav2 纯规则', 'hybrid': '规则+RL 混合', 'e2e': '纯 RL'}
+METHOD_LABEL = {'nav2': 'Rule-based Nav2', 'hybrid': 'Rule-based + RL hybrid', 'e2e': 'Pure RL'}
 
 
 def collect(results_dir):
@@ -70,13 +70,13 @@ def fmt(v, pct=False):
 
 
 def write_markdown(rows, agg, path):
-    lines = ['# 三方案导航对比实验结果', '',
-             '评测协议：12 个固定 episode（4 对角长程 / 4 货架巷道 / 4 绕障碍），',
-             '三方案在同一 Isaac Sim 真实链路上跑同一批 episode；',
-             '轨迹、碰撞由世界系 CSV 判定（record_trajectory.py + metrics.py）。', '']
-    lines.append('## 总体指标')
+    lines = ['# Comparison results for three navigation methods', '',
+             'Evaluation protocol: 12 fixed episodes (4 long diagonal / 4 shelf aisles / 4 obstacle detours),',
+             'with all three methods running the same episodes in the same Isaac Sim pipeline;',
+             'world-frame CSV determines trajectory and collision (record_trajectory.py + metrics.py).', '']
+    lines.append('## Overall metrics')
     lines.append('')
-    lines.append('| 方案 | 成功率 | 碰撞率 | 平均路径长 (m) | 平均仿真耗时 (s) | 平滑度 mean abs dw |')
+    lines.append('| Method | Success rate | Collision rate | Mean path length (m) | Mean sim duration (s) | Smoothness mean abs dw |')
     lines.append('|---|---|---|---|---|---|')
     for method in METHODS:
         a = agg.get(method)
@@ -87,9 +87,9 @@ def write_markdown(rows, agg, path):
                      f"{fmt(a['mean_path_length_m'])} | {fmt(a['mean_sim_seconds'])} | "
                      f"{fmt(a['mean_smoothness'])} |")
     lines.append('')
-    lines.append('## 逐 Episode 明细')
+    lines.append('## Per-episode details')
     lines.append('')
-    lines.append('| episode | 方案 | 成功 | 碰撞 | 路径长 (m) | 仿真耗时 (s) | min_scan (m) |')
+    lines.append('| episode | Method | Success | Collision | Path length (m) | Sim duration (s) | min_scan (m) |')
     lines.append('|---|---|---|---|---|---|---|')
     for r in rows:
         lines.append(f"| {r['episode']} | {r['method']} | {fmt(r['success'])} | "

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""GRScenes 远程 zip 单件抽取工具（HTTP Range，不落整包）。
+"""Extract individual GRScenes files from remote zip archives (HTTP Range, without full download).
 
-GRScenes 在 ModelScope 上只有两个大 zip：
+GRScenes on ModelScope consists of two large zip archives:
   commercial_scenes.zip  23.8 GB
   home_scenes.zip        50.9 GB
-本工具读取 zip 末尾的中央目录，按需只下载指定条目，用于“只取一个办公室场景”。
+Read the central directory at the end of a zip and download only selected entries to retrieve one office scene.
 
-用法::
+Usage::
 
     python3 tools/grscenes_fetch.py info
     python3 tools/grscenes_fetch.py list --grep MWF4WLIKTIFZIAABAAAAAEA8
     python3 tools/grscenes_fetch.py get "scenes/MWF4WLIKTIFZIAABAAAAAEA8_usd/" -o /opt/jetbot/assets/GRScenes
     python3 tools/grscenes_fetch.py get "Materials/" -o /opt/jetbot/assets/GRScenes
 
-依赖：仅标准库（urllib）。
+Dependencies: standard library only (urllib).
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ BLOCK = 16 << 20
 
 
 class HttpRangeFile(io.RawIOBase):
-    """只读、可 seek 的远程文件，zipfile 可直接使用。"""
+    """Read-only seekable remote file usable by zipfile."""
 
     def __init__(self, url: str, block: int = BLOCK):
         super().__init__()
@@ -89,7 +89,7 @@ class HttpRangeFile(io.RawIOBase):
         if n <= 0:
             return b''
         start, end = self.pos, self.pos + n - 1
-        # 小于一个块时用块缓存，避免大量小请求
+        # Use block cache for reads smaller than a block to avoid many small requests.
         if n <= self.block:
             if not (self._buf_start <= start and end < self._buf_start + len(self._buf)):
                 bstart = (start // self.block) * self.block
@@ -128,11 +128,11 @@ def cmd_info(args):
     infos = zf.infolist()
     total = sum(i.file_size for i in infos)
     print(f'entries={len(infos)} uncompressed={human(total)}')
-    # 场景与模型目录统计
+    # Scene/model directory statistics
     scenes = sorted({i.filename.split("/")[1] for i in infos
                      if i.filename.startswith('scenes/') and '/' in i.filename[7:]})
     print(f'scene dirs={len(scenes)}')
-    print('示例:', ', '.join(scenes[:5]))
+    print('Example:', ', '.join(scenes[:5]))
 
 
 def _match(name: str, pattern: str) -> bool:
@@ -196,7 +196,7 @@ def cmd_get(args):
 
 
 def resolve_direct(url: str, timeout: int = 30) -> str:
-    """把带 302 的 API 下载地址解析成直连 CDN 地址，省掉每个条目一次重定向。"""
+    """Resolve redirecting API download URL to direct CDN URL to avoid a redirect per entry."""
     req = urllib.request.Request(url, headers={'Range': 'bytes=0-0'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         r.read()
@@ -204,7 +204,7 @@ def resolve_direct(url: str, timeout: int = 30) -> str:
 
 
 def fetch_range(url: str, start: int, end: int) -> bytes:
-    """无状态 Range 读取，线程安全。"""
+    """Stateless Range read, thread safe."""
     req = urllib.request.Request(url, headers={'Range': f'bytes={start}-{end}'})
     with urllib.request.urlopen(req, timeout=180) as r:
         if r.status != 206:
@@ -213,7 +213,7 @@ def fetch_range(url: str, start: int, end: int) -> bytes:
 
 
 def _read_entry(info: zipfile.ZipInfo, url: str) -> bytes:
-    """按中央目录信息直接读压缩数据并解压，避免共享 zipfile 的串行锁。"""
+    """Read compressed data directly from central directory metadata and decompress, avoiding shared zipfile lock."""
     import binascii
     import zlib
     hdr = fetch_range(url, info.header_offset, info.header_offset + 29)
@@ -238,7 +238,7 @@ def _read_entry(info: zipfile.ZipInfo, url: str) -> bytes:
 
 
 def cmd_get_many(args):
-    """按前缀清单批量抽取；每个条目独立 Range 请求，多线程并行。"""
+    """Batch extract from prefix list; independent Range requests per entry, parallel threads."""
     import threading
     import time
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -271,7 +271,7 @@ def cmd_get_many(args):
                 last = exc
                 if exc.code not in (401, 403, 400):
                     raise
-                with lock:  # 签名链接过期，重新解析一次
+                with lock:  # Signed link expired; resolve it again
                     state['direct'] = resolve_direct(args.zip)
             except (urllib.error.URLError, ConnectionError, TimeoutError, OSError) as exc:
                 last = exc
@@ -336,7 +336,7 @@ def main():
     p.set_defaults(func=cmd_get)
 
     p = sub.add_parser('get-many')
-    p.add_argument('--from-file', required=True, help='每行一个 zip 内前缀')
+    p.add_argument('--from-file', required=True, help='One ZIP prefix per line')
     p.add_argument('-o', '--out', required=True)
     p.add_argument('--jobs', type=int, default=12)
     p.set_defaults(func=cmd_get_many)

@@ -6,8 +6,8 @@ import signal
 import time
 
 ROLES = ['rviz', 'slam', 'scan', 'isaac']
-# 并行实例（2026-10-11）：锁目录可由 FACTORY_LOCK_DIR 覆盖；pid 文件名带实例后缀
-# （<role>.<instance>.pid），所以改为扫描目录，同时兼容旧的 <role>.pid。
+# Parallel instances (2026-10-11): FACTORY_LOCK_DIR may override lock directory; pid filenames carry instance suffixes
+# (<role>.<instance>.pid), so scan directory while preserving compatibility with old <role>.pid.
 BASE = pathlib.Path(os.environ.get('FACTORY_LOCK_DIR', '/home/admin/.cache/factory_slam'))
 
 

@@ -123,38 +123,38 @@ def draw_map(metadata, image, prior, long_route, pair, output):
             break
     plt.rcParams["axes.unicode_minus"] = False
     figure, (full, detail) = plt.subplots(1, 2, figsize=(10.7, 10), layout="constrained")
-    figure.suptitle("Office 随机化任务划区与评审样例", fontsize=16)
-    figure.supxlabel("底图中的黄线为场景原有路标 · 红线为历史实测轨迹", fontsize=9)
+    figure.suptitle("Office randomized task regions and review examples", fontsize=16)
+    figure.supxlabel("Yellow lines: original scene markers · Red lines: historical measured trajectories", fontsize=9)
     extent = metadata["extent_world_xy_m"]
     for axes in (full, detail):
         axes.imshow(image, extent=extent, alpha=0.60)
-        axes.set_xlabel("世界坐标 X (m)")
-        axes.set_ylabel("世界坐标 Y (m)")
+        axes.set_xlabel("World coordinate X (m)")
+        axes.set_ylabel("World coordinate Y (m)")
         axes.set_aspect("equal")
     xmin, ymin, xmax, ymax = REVIEW_BOUNDS
     full.add_patch(Rectangle((xmin, ymin), xmax-xmin, ymax-ymin, color="#128075", alpha=0.18,
-                             label="留区候选 · 西侧通道与北区"))
+                             label="Holdout candidate · west aisle and north region"))
     for name, path in prior.items():
         full.plot(*path.T, color="#993d29", linewidth=1.7, alpha=0.85,
-                  label="已记录的长路线实测" if name == "guided" else None)
-    full.scatter([1.11], [-10.54], marker="s", color="#993d29", s=42, label="C1 与低箱开发区")
-    full.set_title("实际 Office 正射图")
+                  label="Recorded long-route measurement" if name == "guided" else None)
+    full.scatter([1.11], [-10.54], marker="s", color="#993d29", s=42, label="C1 and low-box development region")
+    full.set_title("Office orthographic view")
     full.legend(loc="lower left", fontsize=9)
     detail.set(xlim=(xmin-0.18, xmax+0.20), ylim=(ymin-0.22, ymax+0.18),
-               title=f"长任务样例 · 静态参考 {long_route['reference_length_m']:.2f} m")
+               title=f"Long task example · static reference {long_route['reference_length_m']:.2f} m")
     detail.plot(*np.asarray(long_route["static_reference_xy"]).T, color="#075892", lw=2.4,
-                label="静态图参考路线")
+                label="Static map reference route")
     detail.plot(*np.asarray(long_route["after_cart_withdrawal_feasible_xy"]).T, color="#0b6b52",
-                lw=1.5, ls="--", label="推车让行后几何可达路线")
+                lw=1.5, ls="--", label="Geometrically reachable route after cart clears")
     for item, color, label in (
-        (long_route["cart"]["swept_xy_bounds"], "#ae4b00", "推车扫掠区"),
-        (long_route["box"]["xy_bounds"], "#9c1950", "低箱"),
-        (pair["local_corridor_bounds"], "#613a99", "成对低箱局部通道"),
+        (long_route["cart"]["swept_xy_bounds"], "#ae4b00", "Cart swept area"),
+        (long_route["box"]["xy_bounds"], "#9c1950", "Low box"),
+        (pair["local_corridor_bounds"], "#613a99", "Paired low-box local corridor"),
     ):
         a, b, c, d = item
         detail.add_patch(Rectangle((a,b), c-a, d-b, facecolor=color, edgecolor=color,
                                    alpha=0.60, label=label))
-    for point, label in ((long_route["start_xy"], "起点"), (long_route["goal_xy"], "终点")):
+    for point, label in ((long_route["start_xy"], "Start"), (long_route["goal_xy"], "Goal")):
         detail.scatter(*point, s=33, color="#132537")
         detail.annotate(label, xy=point, xytext=(8, 5), textcoords="offset points")
     detail.legend(loc="lower right", fontsize=9)

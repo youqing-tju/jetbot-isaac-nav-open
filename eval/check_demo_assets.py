@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""演示素材自动自检（任务书 §2.6 的五项）。
+"""Automatically check demo assets (five checks from the original specification, section 2.6).
 
     python3 eval/check_demo_assets.py
 """
@@ -15,9 +15,9 @@ from PIL import Image
 
 REPO = '/home/admin/jetbot-isaac-nav'
 RES = os.path.join(REPO, 'eval', 'results')
-# 演示文件与各自的来源轮次。这三轮的原始记录在
-# eval/results/demo_batch_20261012/（2026-10-12 为录制演示而重跑的一批；
-# 其 tag 与交付结果表所用的 archive_static_v2_20261011/ 同名但数值不同）。
+# Demo files and their source runs. Raw records for these three runs are in
+# eval/results/demo_batch_20261012/ (rerun on 2026-10-12 for demo recording;
+# tags match archive_static_v2_20261011/ used for delivery results, but values differ).
 DEMO_BATCH = os.path.join(REPO, 'eval', 'results', 'demo_batch_20261012')
 EXPECT = {'demo_A_static': 'A_static_r1',
           'demo_B_static': 'B_static_r2',
@@ -77,9 +77,9 @@ def main():
         json.dump(rows, fh, indent=2)
     for r in rows:
         ok = all(r.get(k) for k in ('frames_ok', 'brightness_ok', 'moved_ok', 'size_ok', 'ffprobe_ok'))
-        print(f"{r['asset']:16s} {r.get('size')} {str(r.get('frames')) + '帧':>8s} "
-              f"{str(r.get('gif_mb')) + 'MB':>9s} 亮度min={r.get('bright_min')} "
-              f"首末差={r.get('moved_pixel_diff')} dur={r.get('mp4_duration_s')}s "
+        print(f"{r['asset']:16s} {r.get('size')} {str(r.get('frames')) + 'frames':>8s} "
+              f"{str(r.get('gif_mb')) + 'MB':>9s} min brightness={r.get('bright_min')} "
+              f"first/last diff={r.get('moved_pixel_diff')} dur={r.get('mp4_duration_s')}s "
               f"err={r.get('end_err_m')} reached={r.get('reached_0.35')} => {'PASS' if ok else 'CHECK'}")
     print('wrote', out)
 

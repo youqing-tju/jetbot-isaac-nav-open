@@ -2,7 +2,7 @@
 <package format="3">
   <name>jetbot_navigation</name>
   <version>0.1.0</version>
-  <description>JetBot 导航参数包：SLAM Toolbox + Nav2 配置</description>
+  <description>JetBot navigation parameter package: SLAM Toolbox + Nav2 configuration</description>
   <maintainer email="youqing@example.com">youqing</maintainer>
   <license>MIT</license>
 

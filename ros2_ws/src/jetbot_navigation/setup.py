@@ -17,6 +17,6 @@ setup(
     zip_safe=True,
     maintainer="youqing",
     maintainer_email="youqing@example.com",
-    description="JetBot 导航参数包",
+    description="JetBot navigation parameter package",
     license="MIT",
 )

@@ -1,10 +1,10 @@
-"""RL 导航模式：Nav2 全局规划保留，局部控制换成 PPO 策略节点。
+"""RL navigation mode: retain Nav2 global planning, replace local control with PPO policy node.
 
-与经典模式的差别：不起 controller_server / bt_navigator / behavior_server，
-由 rl_controller_node 直接向 planner_server 请求全局路径并输出 /cmd_vel。
+Unlike conventional mode, controller_server / bt_navigator / behavior_server are not started.
+rl_controller_node requests global path directly from planner_server and publishes /cmd_vel.
 
-用法: ros2 launch jetbot_bringup rl_nav.launch.py model_path:=~/jetbot-isaac-nav/runs/.../best_model.zip
-目标点: ros2 topic pub /goal_pose geometry_msgs/PoseStamped ...
+Usage: ros2 launch jetbot_bringup rl_nav.launch.py model_path:=~/jetbot-isaac-nav/runs/.../best_model.zip
+Goal: ros2 topic pub /goal_pose geometry_msgs/PoseStamped ...
 """
 
 from ament_index_python.packages import get_package_share_directory

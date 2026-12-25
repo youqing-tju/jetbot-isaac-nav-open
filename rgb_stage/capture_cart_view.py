@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""自查用：把机器人放到通道里、面向停住的推车，抓一张 RGB 证明相机能看到动态障碍。"""
+"""Self-check: position the robot in the aisle facing the stopped cart and capture RGB to verify visibility of the dynamic obstacle."""
 from __future__ import annotations
 import asyncio, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

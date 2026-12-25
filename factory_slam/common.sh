@@ -11,7 +11,7 @@ if [[ $(id -un) != admin ]]; then
 fi
 source /opt/ros/humble/setup.bash
 source /home/admin/ros2_ws/install/setup.bash
-# ROS_DOMAIN_ID 允许由调用方指定（并行多实例时每条链一条 domain）；未指定仍为 0。
+# ROS_DOMAIN_ID can be set by the caller (one domain per pipeline for parallel instances); defaults to 0.
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}"
 export ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 
@@ -32,9 +32,9 @@ export FACTORY_BASE_FRAME="${FACTORY_BASE_FRAME:-base_link}"
 export FACTORY_LIDAR_FRAME="${FACTORY_LIDAR_FRAME:-lidar_link}"
 export FACTORY_LIDAR_Z="${FACTORY_LIDAR_Z:-0.2}"
 
-# 并行多实例（2026-10-11）：FACTORY_INSTANCE 区分同一条链的不同实例。
-# 默认取 ROS_DOMAIN_ID —— 即"一条 domain = 一条独立仿真链"，lock/pid 互不干扰；
-# 不设置时仍为 0，与历史行为完全一致（单实例使用不受影响）。
+# Parallel instances (2026-10-11): FACTORY_INSTANCE distinguishes instances of the same pipeline.
+# Default is ROS_DOMAIN_ID: one domain per independent simulation pipeline, with separate lock/pid files;
+# if unset, it remains 0, preserving single-instance behavior.
 export FACTORY_INSTANCE="${FACTORY_INSTANCE:-$ROS_DOMAIN_ID}"
 
 mkdir -p "$FACTORY_SLAM_DIR/logs" "$FACTORY_LOCK_DIR"

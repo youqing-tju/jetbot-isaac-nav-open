@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""构建 README 候选 C 环境：GRScenes 商业办公场景 + JetBot。
+"""Build candidate C environment: GRScenes commercial office + JetBot.
 
-数据来源（已抽取到隔离目录，不依赖无人机资产）：
+Data sources (extracted into an isolated directory, independent of drone assets):
   /opt/jetbot/GRScenes/commercial_scenes/scenes/<ID>_usd/start_result_navigation.usd
   /opt/jetbot/GRScenes/commercial_scenes/models/...
   /opt/jetbot/GRScenes/commercial_scenes/Materials/...
 
-产出：
-  scenes/c_office_v1.usd         GRScenes 办公场景 + JetBot + 碰撞 + 动态障碍
-  scenes/c_office_config.json    起终点 / 障碍 / 话题配置
+Outputs:
+  scenes/c_office_v1.usd         GRScenes office + JetBot + collision + dynamic obstacle
+  scenes/c_office_config.json    start/goal / obstacle / topic configuration
   scenes/c_office_build_report.json
 
-用法::
+Usage::
 
     bash scenes/run_pxr.sh scenes/build_c_env.py
 """
@@ -37,16 +37,16 @@ JETBOT_ASSETS = os.environ.get('JETBOT_ASSETS', '/opt/jetbot/assets')
 JETBOT_USD = os.path.join(JETBOT_ASSETS, 'Assets/Isaac/4.5/Isaac/Robots/Jetbot/jetbot.usd')
 
 ROBOT_Z = 0.12
-GRID = 0.20              # 自由空间栅格
-CLEAR = 0.45             # 机器人中心到障碍/墙的最小距离（含机身半径）
-ROBOT_ZONE = (0.05, 0.9)  # 参与碰撞的家具高度区间（米）
+GRID = 0.20              # Free-space grid
+CLEAR = 0.45             # Minimum center-to-obstacle/wall distance (including robot radius)
+ROBOT_ZONE = (0.05, 0.9)  # Furniture collision height interval (m)
 LITE_SKIP = {'pen', 'book', 'other', 'keyboard', 'mouse', 'cup', 'bottle', 'plate',
              'pillow', 'person', 'plant', 'decoration', 'picture', 'curtain',
-             'clock', 'laptop', 'telephone'}  # lite 版本关闭的细碎物件类别
+             'clock', 'laptop', 'telephone'}  # Small object categories disabled in lite version
 
 
 # --------------------------------------------------------------------------- #
-# USD 工具
+# USD utilities
 # --------------------------------------------------------------------------- #
 def _xform(prim, translate=None, yaw_deg=None, scale=None):
     x = UsdGeom.Xformable(prim)
@@ -83,12 +83,12 @@ def _add_collision_box(stage, path, mn, mx, invisible=True):
 
 
 # --------------------------------------------------------------------------- #
-# 场景组装
+# Scene assembly
 # --------------------------------------------------------------------------- #
 def add_grsences(stage):
     prim = stage.DefinePrim('/World/GRScenes', 'Xform')
     prim.GetReferences().AddReference(SCENE_USD)
-    # GRScenes 场景 metersPerUnit=0.01（厘米），缩放到米制
+    # GRScenes metersPerUnit=0.01 (centimeters); scale to meters
     _xform(prim, translate=(0, 0, 0), scale=(0.01, 0.01, 0.01))
     return prim
 
@@ -106,7 +106,7 @@ def add_robot(stage):
 
 
 def base_collisions(stage):
-    """给 GRScenes 的墙 / 地面 / 天花板加碰撞（Base 组 105 个 mesh）。"""
+    """Add collision to GRScenes walls/floor/ceiling (105 meshes in Base group)."""
     root = stage.GetPrimAtPath(f'/World/GRScenes/Meshes/Base')
     n = 0
     for prim in Usd.PrimRange(root):
@@ -117,7 +117,7 @@ def base_collisions(stage):
 
 
 def safety_collisions(stage, cache, report):
-    """兜底碰撞：整块地板 + 四周外墙，避免 GRScenes 部分 mesh 无点导致漏碰撞。"""
+    """Fallback collision: full floor slab and perimeter walls, avoiding gaps from empty GRScenes meshes."""
     scene = _bbox(cache, stage.GetPrimAtPath('/World/GRScenes/Meshes'))
     if scene is None:
         raise RuntimeError('GRScenes meshes not composed')
@@ -125,10 +125,10 @@ def safety_collisions(stage, cache, report):
     x0, x1 = float(mn[0]), float(mx[0])
     y0, y1 = float(mn[1]), float(mx[1])
     z1 = float(mx[2])
-    # 地板（顶面 z=0）
+    # Floor (top z=0)
     _add_collision_box(stage, '/World/Collision/Safety/floor',
                        np.array([x0, y0, -0.10]), np.array([x1, y1, 0.0]))
-    # 四周外墙
+    # Perimeter walls
     t = 0.20
     _add_collision_box(stage, '/World/Collision/Safety/wall_x0',
                        np.array([x0 - t, y0, -0.1]), np.array([x0, y1, z1]))
@@ -143,7 +143,7 @@ def safety_collisions(stage, cache, report):
 
 
 def furniture_colliders(stage, cache, report, lite=False):
-    """按家具实例包围盒生成不可见碰撞盒（只保留会影响机器人的高度段）。"""
+    """Generate invisible collision boxes from furniture bounding boxes, keeping robot-relevant heights."""
     furn = stage.GetPrimAtPath(f'/World/GRScenes/Meshes/Furnitures')
     boxes = 0
     skip = LITE_SKIP if lite else set()
@@ -168,7 +168,7 @@ def furniture_colliders(stage, cache, report, lite=False):
 
 
 def free_space(cache, stage):
-    """用家具与墙体包围盒生成自由栅格，返回 (bounds, free array)。"""
+    """Build free grid from furniture and wall bounding boxes, return (bounds, free array)."""
     furn = stage.GetPrimAtPath('/World/GRScenes/Meshes/Furnitures')
     boxes = []
     for cat in furn.GetChildren():
@@ -190,7 +190,7 @@ def free_space(cache, stage):
     if scene is None:
         raise RuntimeError('GRScenes meshes not composed')
     mn, mx = scene
-    # 房间边界（墙体内侧收 0.1 m）；GRScenes 的起点在 y 小端
+    # Room boundary (0.1 m inset from walls); GRScenes spawn is at lower y
     x0, x1 = float(mn[0]) + 0.1, float(mx[0]) - 0.1
     y0, y1 = float(mn[1]) + 0.1, float(mx[1]) - 0.1
     nx = int((x1 - x0) / GRID) + 1
@@ -203,7 +203,7 @@ def free_space(cache, stage):
         j1 = min(ny, int((bmx[1] + CLEAR - y0) / GRID) + 1)
         if i1 > i0 and j1 > j0:
             occ[i0:i1, j0:j1] = True
-    # 边界禁区
+    # Boundary exclusion region
     margin = int(CLEAR / GRID) + 1
     occ[:margin, :] = True
     occ[-margin:, :] = True
@@ -240,7 +240,7 @@ DESIGN_START = (4.90, -16.20)
 DESIGN_GOAL = (4.20, -1.60)
 DESIGN_OBST = (4.60, -9.00)
 
-# 穿越办公区的 S 形路线：南侧通道 → 左侧通道 → 中间通道 → 右侧通道 → 终点
+# S-shaped route across office: south aisle -> left aisle -> middle aisle -> right aisle -> goal.
 ROUTE = [(3.20, -14.30), (1.11, -14.30), (1.11, -10.56),
          (1.55, -9.60), (1.55, -8.10), (1.11, -7.06),
          (0.75, -6.20), (0.75, -4.30), (1.11, -3.46), (1.60, -3.46)]
@@ -250,11 +250,11 @@ OBST_CENTER = (1.11, -10.56)
 OBST_AXIS = 'y'
 OBST_HALF = 0.50
 
-# 为让路线从工位之间穿过，移除挡在通道里的椅子（按 model prim 名，构建时置为 inactive）
+# Remove chairs blocking the aisle so route passes between workstations (set model prims inactive during build).
 REMOVE_TABLES = {
-    'model_ddd449a252407545a759d9bbef3b0214_0',   # 行 y=-12.26, x=1.11
-    'model_96550c21fb937808d38820f86cd26224_0',   # 行 y=-8.86,  x=1.11
-    'model_dbeb619217faf7bafc2168ca9320044c_0',   # 行 y=-5.26,  x=1.11
+    'model_ddd449a252407545a759d9bbef3b0214_0',   # row y=-12.26, x=1.11
+    'model_96550c21fb937808d38820f86cd26224_0',   # row y=-8.86,  x=1.11
+    'model_dbeb619217faf7bafc2168ca9320044c_0',   # row y=-5.26,  x=1.11
 }
 
 REMOVE_CHAIRS = {
@@ -268,8 +268,8 @@ REMOVE_CHAIRS = {
     'model_e1b9cc4ecc1395ac9c38e1e240109f45_0',   # ( 1.05,  -6.39)
     'model_f1ddfb0c4026b1ffd470c3dad4754997_0',   # ( 1.23,  -4.13)
     'model_4ab0b9172841f1b21eca62b45d873732_0',   # (-0.94,  -6.61)
-    'model_5d93bd6b6a9441bd513133d794246f6e_0',   # ( 0.79,  -3.00) 终点前
-    'model_fcc4f1d49c8a2426a2a078d9fe1bce66_0',   # ( 3.15, -13.70) 起点旁
+    'model_5d93bd6b6a9441bd513133d794246f6e_0',   # ( 0.79,  -3.00) before goal
+    'model_fcc4f1d49c8a2426a2a078d9fe1bce66_0',   # ( 3.15, -13.70) beside start
 }
 
 
@@ -280,7 +280,7 @@ def _snap_free(x, y, pts):
 
 
 def design_start_goal(stage, cache):
-    """按设计坐标吸附到自由栅格，返回起点、终点、朝向与连通区信息。"""
+    """Snap design coordinates to free grid; return start, goal, heading and connectivity information."""
     (x0, y0), occ = free_space(cache, stage)
     comp = largest_component(occ)
     if not comp:
@@ -297,7 +297,7 @@ def design_start_goal(stage, cache):
 
 
 def design_obstacle(stage, cache, pts, start, goal):
-    """在路径中点放横穿障碍；行程按该处家具包围盒的物理空档取（不按机器人膨胀）。"""
+    """Place crossing obstacle midway along path; use physical free space between furniture boxes (not robot-inflated clearance)."""
     cx, cy = _snap_free(*DESIGN_OBST, pts)
     boxes = []
     furn = stage.GetPrimAtPath('/World/GRScenes/Meshes/Furnitures')
@@ -345,14 +345,14 @@ def _cube_vis(stage, path, size, center, color, rot=None):
 
 
 def add_moving_obstacle(stage, center, axis, half):
-    """服务推车（两层车板 + 四个轮子 + 包裹），kinematic 沿横穿轴往复。"""
+    """Service cart (two shelves + four wheels + packages), kinematic back-and-forth motion along crossing axis."""
     path = '/World/moving_obstacle_1'
     root = UsdGeom.Xform.Define(stage, path).GetPrim()
     UsdGeom.Xformable(root).AddTranslateOp().Set(Gf.Vec3d(center[0], center[1], 0.0))
     rb = UsdPhysics.RigidBodyAPI.Apply(root)
     rb.CreateKinematicEnabledAttr(True)
 
-    # 不可见碰撞体：整车包围盒
+    # Invisible collision body: full cart bounding box
     col = _cube_vis(stage, path + '/collision', (0.62, 0.42, 0.96), (0, 0, 0.48),
                     (0.5, 0.5, 0.5))
     UsdGeom.Imageable(col.GetPrim()).MakeInvisible()
@@ -361,19 +361,19 @@ def add_moving_obstacle(stage, center, axis, half):
     gray = (0.72, 0.73, 0.76)
     dark = (0.18, 0.19, 0.21)
     orange = (0.86, 0.46, 0.10)
-    # 两层车板
+    # Two cart shelves
     _cube_vis(stage, path + '/deck_lower', (0.60, 0.40, 0.03), (0, 0, 0.20), gray)
     _cube_vis(stage, path + '/deck_upper', (0.60, 0.40, 0.03), (0, 0, 0.58), gray)
-    # 四根立柱
+    # Four uprights
     for i, (px, py) in enumerate([(-0.27, -0.17), (0.27, -0.17), (-0.27, 0.17), (0.27, 0.17)]):
         _cube_vis(stage, f'{path}/post_{i}', (0.03, 0.03, 0.38), (px, py, 0.39), dark)
-    # 推手
+    # Handle
     _cube_vis(stage, path + '/handle_post_l', (0.03, 0.03, 0.26), (-0.24, -0.19, 0.73), dark)
     _cube_vis(stage, path + '/handle_post_r', (0.03, 0.03, 0.26), (0.24, -0.19, 0.73), dark)
     _cube_vis(stage, path + '/handle_bar', (0.51, 0.03, 0.03), (0, -0.19, 0.86), dark)
-    # 包裹
+    # Package
     _cube_vis(stage, path + '/parcel', (0.24, 0.18, 0.18), (0.10, 0.05, 0.30), orange)
-    # 四个轮子（圆柱，轴向 x）
+    # Four wheels (cylinders, x axis)
     for i, (wx, wy) in enumerate([(-0.26, -0.14), (0.26, -0.14), (-0.26, 0.14), (0.26, 0.14)]):
         w = UsdGeom.Cylinder.Define(stage, f'{path}/wheel_{i}')
         w.CreateRadiusAttr(0.06)
@@ -387,7 +387,7 @@ def add_moving_obstacle(stage, center, axis, half):
 
 
 def add_markers(stage, route, center, axis, half):
-    """地面标记：起点绿盘、终点蓝环、分段路线、障碍行程线（只做可视化）。"""
+    """Floor markers: green start disk, blue goal ring, route segments and obstacle travel line (visualization only)."""
     UsdGeom.Scope.Define(stage, '/World/Markers')
     start, goal = route[0], route[-1]
     yaw0 = math.degrees(math.atan2(route[1][1] - route[0][1], route[1][0] - route[0][0]))
@@ -412,7 +412,7 @@ def add_markers(stage, route, center, axis, half):
     UsdGeom.Xformable(gi).AddTranslateOp().Set(Gf.Vec3d(goal[0], goal[1], 0.010))
     gi.CreateDisplayColorAttr([Gf.Vec3f(0.72, 0.74, 0.78)])
 
-    # 分段路线：每段一根细条
+    # Segmented route: thin bar per segment
     for i in range(len(route) - 1):
         ax, ay = route[i]
         bx, by = route[i + 1]
@@ -421,7 +421,7 @@ def add_markers(stage, route, center, axis, half):
         _cube_vis(stage, f'/World/Markers/route_{i}', (dist, 0.070, 0.008),
                   ((ax + bx) / 2, (ay + by) / 2, 0.008), (0.95, 0.82, 0.25),
                   rot=(0, 0, seg_yaw))
-    # 途经点圆点，方便一眼看出折线
+    # Waypoint dots make turns easy to see
     for j, (wx, wy) in enumerate(route[1:-1], 1):
         wp = UsdGeom.Cylinder.Define(stage, f'/World/Markers/waypoint_{j}')
         wp.CreateRadiusAttr(0.16)
@@ -430,7 +430,7 @@ def add_markers(stage, route, center, axis, half):
         UsdGeom.Xformable(wp).AddTranslateOp().Set(Gf.Vec3d(wx, wy, 0.010))
         wp.CreateDisplayColorAttr([Gf.Vec3f(0.95, 0.72, 0.10)])
 
-    # 障碍行程线
+    # Obstacle sweep line
     if axis == 'x':
         _cube_vis(stage, '/World/Markers/obstacle_track', (2 * half, 0.05, 0.006),
                   (center[0], center[1], 0.006), (0.95, 0.45, 0.10))
@@ -440,7 +440,7 @@ def add_markers(stage, route, center, axis, half):
 
 
 def add_visual_camera(stage):
-    """室内初始视角：站在南侧看向工位区，并写入 stage 的 cameraSettings。"""
+    """Initial interior view: look from south toward workstations and save cameraSettings on stage."""
     eye = (4.20, -17.60, 1.90)
     target = (0.00, -7.00, 0.70)
     cam = UsdGeom.Camera.Define(stage, '/World/VisualCam')
@@ -462,7 +462,7 @@ def add_visual_camera(stage):
 
 
 def remove_furniture(stage, cache):
-    """移除挡路家具：3 张桌子 + 桌上物品 + 8 把椅子，返回清单。"""
+    """Remove blocking furniture: 3 desks + desktop objects + 8 chairs; return list."""
     furn = stage.GetPrimAtPath('/World/GRScenes/Meshes/Furnitures')
     removed = []
     table_boxes = []
@@ -483,7 +483,7 @@ def remove_furniture(stage, cache):
                     table_boxes.append(b)
                 _deactivate(m, cat)
 
-    # 桌上显示器 / 键鼠 / 杯子等：中心落在被移除桌子的包围盒内
+    # Monitors/keyboards/mice/cups etc. whose centers fall inside removed desk bounding boxes
     for cat in furn.GetChildren():
         for m in cat.GetChildren():
             if not m.IsActive():
@@ -506,9 +506,9 @@ def remove_furniture(stage, cache):
 
 
 def add_static_obstacles(stage):
-    """必经之路上的静态障碍：两个箱子，逼机器人从旁边绕。"""
+    """Static obstacles on required route: two boxes forcing robot to detour around them."""
     out = []
-    # 缺口 2（y=-8.86）西侧：纸箱
+    # West of gap 2 (y=-8.86): cardboard box
     box = UsdGeom.Cube.Define(stage, '/World/StaticObstacles/box_gap2')
     box.CreateSizeAttr(2.0)
     x = UsdGeom.Xformable(box)
@@ -518,7 +518,7 @@ def add_static_obstacles(stage):
     box.CreateDisplayColorAttr([Gf.Vec3f(0.62, 0.45, 0.28)])
     out.append({'name': 'box_gap2', 'type': 'box', 'xy': [0.70, -8.86],
                 'size': [0.45, 0.45, 0.55]})
-    # 缺口 3（y=-5.26）东侧：垃圾桶（圆柱）
+    # East of gap 3 (y=-5.26): trash can (cylinder)
     bin_ = UsdGeom.Cylinder.Define(stage, '/World/StaticObstacles/bin_gap3')
     bin_.CreateRadiusAttr(0.20)
     bin_.CreateHeightAttr(0.62)
@@ -551,7 +551,7 @@ def build(out_path, lite=False):
     UsdGeom.Scope.Define(stage, '/World/Collision')
     safety_collisions(stage, cache, report)
 
-    # 先移除挡路椅子，再生成家具碰撞与标记
+    # Remove blocking chairs before generating furniture collision and markers.
     removed = remove_furniture(stage, cache)
     report['removed_furniture'] = removed
     furniture_colliders(stage, cache, report, lite=lite)
@@ -600,7 +600,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(SCENES, 'c_office_v1.usd'))
     ap.add_argument('--report', default=os.path.join(SCENES, 'c_office_build_report.json'))
-    ap.add_argument('--lite', action='store_true', help='关闭细碎物件，生成轻量场景')
+    ap.add_argument('--lite', action='store_true', help='Disable small objects to generate lightweight scene')
     args = ap.parse_args()
     rep = build(args.out, lite=args.lite)
     with open(args.report, 'w') as fh:

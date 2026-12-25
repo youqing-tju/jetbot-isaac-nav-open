@@ -1,5 +1,5 @@
-"""训练侧 (rl/rewards.py) 与部署侧 (jetbot_rl_controller/observation.py)
-观测构建一致性测试——两边代码是复制的，靠这个测试防止漂移。
+"""Training (rl/rewards.py) vs deployment (jetbot_rl_controller/observation.py)
+observation construction parity test: the copied implementations must not drift.
 """
 
 import sys

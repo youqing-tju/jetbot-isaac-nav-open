@@ -35,12 +35,12 @@ amcl:
     z_rand: 0.1
     sigma_hit: 0.2
     robot_model_type: "nav2_amcl::DifferentialMotionModel"
-    # 2026-10-11 定案（依据 eval/results/reaccept_20261010/verdict.md）：
-    # 原 0.5/0.4 宽噪声 + rescue 是为对抗 0.25 m/m odom 漂移设计的；odomfix 场景
-    # 把漂移降到 0.017 m/m 后，宽噪声与 rescue 撒粒子成为纯负面 —— rescue 在旋转段
-    # 触发全域随机注入，错误模单点翻盘导致亚秒 5m 跳变（B1 发散 3/3 实锤）。
-    # 对照组 B（alpha 0.3 + rescue off + tol 2.0 + inflation 0.28）在 odomfix 场景
-    # 对角复验 2/2 干净腿（终点真值 0.274m，AMCL-odom 误差 ≤0.27m，零跳变）。
+    # 2026-10-11 decision (based on eval/results/reaccept_20261010/verdict.md):
+    # Original 0.5/0.4 broad noise + rescue compensated for 0.25 m/m odom drift; odomfix
+    # reduced drift to 0.017 m/m, after which broad noise and rescue particle injection were detrimental.
+    # During rotation, rescue injected random particles globally; wrong mode overtook correct one, producing 5m jumps (B1 diverged in 3/3 trials).
+    # Control group B (alpha 0.3 + rescue off + tol 2.0 + inflation 0.28) in odomfix
+    # passed 2/2 diagonal reruns (endpoint ground truth 0.274 m, AMCL-odom error <=0.27 m, no jumps).
     alpha1: 0.3
     alpha2: 0.3
     alpha3: 0.3
@@ -49,11 +49,11 @@ amcl:
     update_min_a: 0.2
     resample_interval: 1
     selective_resampling: true   # avoid particle depletion when the robot idles
-    transform_tolerance: 2.0   # 定案: 静止机器人 map->odom 会冻结(odomfix 后万向轮 μ=0.3
-                              # 无微抖动自续)，0.5s 容差让 DWB 拒 plan；冻结期间变换并非错误值
-                              # （机器人静止），2s 容差换取冷启动可行；行驶中 TF ~1Hz 更新不受影响
-    recovery_alpha_slow: 0.0   # 定案: 关闭 rescue 随机注入（B1 亚秒 5m 跳变的直接机制，
-    recovery_alpha_fast: 0.0   # 依据 reaccept_20261010/verdict.md 与 problem-list B1 夜间更新）
+    transform_tolerance: 2.0   # Decision: stationary robot map->odom may freeze (after odomfix caster friction mu=0.3,
+                              #     no micro-jitter); 0.5s tolerance causes DWB plan rejection. Frozen transformation is valid
+                              #     while stationary; 2s tolerance permits cold start, with moving TF updates ~1 Hz unaffected.
+    recovery_alpha_slow: 0.0   # Decision: disable rescue random injection (direct cause of B1 subsecond 5 m jumps,
+    recovery_alpha_fast: 0.0   #     based on reaccept_20261010/verdict.md and problem-list B1 overnight update).
     tf_broadcast: true
     save_pose_rate: 0.5
     set_initial_pose: false    # we publish /initialpose from set_initial_pose.py
@@ -183,11 +183,11 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      # 车体尺寸（2026-10-11 pxr 实测，见 atomlib/constants.py「车体实测几何」）
-      #   实测外形 0.1744(长) x 0.1502(宽)，几何中心比 base_link 原点靠后 4.3cm，
-      #   真实外接圆半径 0.1525 m。圆模型与真实外形多边形二选一：
+      # Body dimensions (2026-10-11 pxr measurement; see atomlib/constants.py measured chassis geometry)
+      #    Measured 0.1744 (length) x 0.1502 (width), geometric center 4.3 cm behind base_link origin;
+      #    true circumscribed radius 0.1525 m. Choose circle model or actual outline polygon:
       robot_radius: 0.12
-      # 备选（更准，含后悬；启用会改变规划行为，须先重跑静态对比与演示）：
+      # Alternative (more accurate, includes rear overhang; enabling changes planner behavior, rerun static comparison and demo first):
       # footprint: "[[-0.1302, -0.0708], [0.0442, -0.0708], [0.0442, 0.0795], [-0.1302, 0.0795]]"
       plugins: ["obstacle_layer", "inflation_layer"]
       obstacle_layer:
@@ -195,7 +195,7 @@ local_costmap:
         enabled: true
         observation_sources: scan
         scan:
-          topic: "/scan_filtered"   # 2026-10-10: 天线自返回(0.086m)会被膨胀成机器人周围的幻影障碍
+          topic: "/scan_filtered"   # 2026-10-10: antenna self-return (0.086 m) inflates into phantom obstacles around robot
           max_obstacle_height: 2.0
           clearing: true
           marking: true
@@ -207,10 +207,10 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.28   # 2026-10-11 定案: 0.35 膨胀带(0.62+0.35=0.97)盖住对角线
-                                # y~0.96 路径 → DWB 全程蠕行(实测 0.01m/s)；0.28 留 6cm
-                                # 中心线余量；0.30 有边角楔入前科(take6)。中部走廊(净 0.63m)
-                                # 纸上任何 ≥0.22 膨胀都封，但该走廊不进评测腿
+        inflation_radius: 0.28   # 2026-10-11 decision: 0.35 inflation band (0.62+0.35=0.97) covers the diagonal
+                                #     y~0.96 route -> DWB crawls throughout (measured 0.01 m/s); 0.28 leaves 6 cm
+                                #     centerline margin; 0.30 had prior corner wedging (take6). Middle aisle (clear 0.63 m)
+                                #     theoretically blocked by any inflation >=0.22, but that aisle is outside the evaluated route.
       always_send_full_costmap: true
 
 global_costmap:
@@ -221,7 +221,7 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: "map"
       robot_base_frame: "base_link"
-      # 车体尺寸同 local_costmap（见 atomlib/constants.py「车体实测几何」）
+      # Body dimensions match local_costmap (see atomlib/constants.py measured chassis geometry).
       robot_radius: 0.12
       # footprint: "[[-0.1302, -0.0708], [0.0442, -0.0708], [0.0442, 0.0795], [-0.1302, 0.0795]]"
       resolution: 0.05
@@ -235,8 +235,8 @@ global_costmap:
         enabled: true
         observation_sources: scan
         scan:
-          topic: "/scan_filtered"   # 2026-10-10: 天线自返回(0.086m)会被膨胀成机器人周围的
-                                   # 幻影障碍（nav2_factory/scan_mask.py 滤波，/scan 原链不动）
+          topic: "/scan_filtered"   # 2026-10-10: antenna self-return (0.086 m) inflates into phantom obstacles around robot
+                                   #     (nav2_factory/scan_mask.py filters while preserving original /scan).
           max_obstacle_height: 2.0
           clearing: true
           marking: true
@@ -248,8 +248,8 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.28   # （货架1下沿 1.25 与 movable home 上沿 0.62 间距仅 0.63m；
-                                #  中部走廊物理净宽 ~0.45m，任何 ≥0.22 膨胀都封它 —— 该走廊不进评测腿）
+        inflation_radius: 0.28   # (Gap from shelf 1 lower edge 1.25 to movable home upper edge 0.62 is only 0.63 m;
+                                #     middle aisle physical clear width ~0.45 m; any inflation >=0.22 blocks it, outside evaluated routes.)
       always_send_full_costmap: true
 
 lifecycle_manager_localization:

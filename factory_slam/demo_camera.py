@@ -44,7 +44,7 @@ _TAG = os.environ.get('FACTORY_DEMO_TAG', 'demo')
 _EVERY = max(1, int(os.environ.get('FACTORY_DEMO_EVERY', '30')))
 _RES = os.environ.get('FACTORY_DEMO_RES', '640x480')
 _FPS = float(os.environ.get('FACTORY_DEMO_FPS', '14'))
-# 固定世界偏移（随车平移；朝向恒定）——比机体系追尾更稳、房间始终可辨
+# Fixed world offset (follows translation with fixed orientation), more stable than body-frame chasing; room remains visible.
 _OFF_X = float(os.environ.get('FACTORY_DEMO_OFF_X', '-1.15'))
 _OFF_Y = float(os.environ.get('FACTORY_DEMO_OFF_Y', '-1.35'))
 _OFF_Z = float(os.environ.get('FACTORY_DEMO_OFF_Z', '2.9'))
@@ -125,7 +125,7 @@ def _ensure_lights(stage):
 
 
 def _ensure_marker(stage):
-    """车顶放一个亮色小球，路演画面里一眼能找到车（运行时创建，不写回 usd）。"""
+    """Add a bright sphere on top of the robot for demos (created at runtime, not written back to USD)."""
     from pxr import UsdGeom, Gf
     if _state.get('marker'):
         return
@@ -155,7 +155,7 @@ def _update_camera(stage):
     x, y, z, yaw = pose
     _ensure_marker(stage)
     _update_marker(stage, pose)
-    # 固定世界偏移跟随：eye = 车 + 常量偏移；target = 车上方一点
+    # Fixed world-offset following: eye = robot + constant offset; target just above robot.
     eye = (x + _OFF_X, y + _OFF_Y, z + _OFF_Z)
     target = (x, y, z + _AIM_Z)
     q = _look_at(eye, target)
@@ -194,7 +194,7 @@ def _write_outputs(paths):
         return
     imgs = [Image.fromarray(np.asarray(f).astype('uint8')) for f in frames]
     gif_path, mp4_path = paths
-    # 量化到 128 色 + 共用色板：工业灰白场景压缩率高，可把 gif 压到 10MB 以内
+    # Quantize to 128 colors and share palette; gray industrial scenes compress well, GIF can stay under 10 MB.
     pal = imgs[0].quantize(colors=128, method=Image.MEDIANCUT)
     q = [im.quantize(palette=pal, dither=Image.FLOYDSTEINBERG) for im in imgs]
     q[0].save(gif_path, format='GIF', save_all=True, append_images=q[1:],

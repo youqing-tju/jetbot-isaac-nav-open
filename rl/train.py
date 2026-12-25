@@ -1,10 +1,10 @@
-"""PPO / SAC 训练入口。
+"""PPO / SAC training entrypoint.
 
-用法（云电脑，headless）:
+Usage (cloud computer, headless):
     /home/admin/isaacsim/python.sh rl/train.py --algo ppo --scene room --timesteps 2000000
     /home/admin/isaacsim/python.sh rl/train.py --algo sac --scene factory --timesteps 1000000
 
-产物: runs/<algo>_<scene>_<时间戳>/{best_model.zip, checkpoints/, tensorboard/}
+Outputs: runs/<algo>_<scene>_<timestamp>/{best_model.zip, checkpoints/, tensorboard/}
 """
 
 import argparse
@@ -23,26 +23,26 @@ def parse_args():
     p.add_argument("--timesteps", type=int, default=2_000_000)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--n-envs", type=int, default=1,
-                   help="并行仿真实例数（每个实例一个进程，云电脑 32 核 16GB 显存建议 4）")
+                   help="Parallel simulation instances (one per process; recommend 4 on a cloud machine with 32 cores and 16 GB VRAM)")
     p.add_argument("--gpu-physics", action="store_true",
-                   help="PhysX 求解上 GPU（PhysxScene enableGPUDynamics + GPU broadphase）")
+                   help="Run PhysX solver on GPU (PhysxScene enableGPUDynamics + GPU broadphase)")
     p.add_argument("--render-first", action="store_true",
-                   help="0 号环境开渲染窗口（训练可视化，会拖慢整体一点）")
+                   help="Open rendering window for env 0 (visualize training, slight throughput reduction)")
     p.add_argument("--decimation", type=int, default=3,
-                   help="控制抽取：每个控制步的物理步数。3=10Hz 控制，2=15Hz（吞吐 +50%）")
+                   help="Control decimation: physics steps per control step. 3=10Hz, 2=15Hz (+50% throughput)")
     p.add_argument("--max-steps", type=int, default=800,
-                   help="单局最长控制步数。decimation=2 时 800 步=53s，够斜穿房间+转弯余量")
+                   help="Maximum control steps per episode. At decimation=2, 800 steps=53s, enough for diagonal crossing and turns")
     p.add_argument("--resume", default=None,
-                   help="检查点 .zip 路径，断点续训（reset_num_timesteps=False 继续计数）")
+                   help="Checkpoint .zip path; resume training (reset_num_timesteps=False keeps counter)")
     p.add_argument("--out", default=None)
     return p.parse_args()
 
 
 def _make_worker(rank: int, scene: str, seed: int, gpu_physics: bool, render: bool,
                  decimation: int = 3):
-    """SubprocVecEnv worker：每个子进程独立起一个 headless Isaac Sim。
+    """SubprocVecEnv worker: one independent headless Isaac Sim per subprocess.
 
-    必须用 spawn（fork 会在父进程已初始化 CUDA 时炸掉）。
+    Must use spawn (fork fails when CUDA has been initialized by parent).
     """
     def _init():
         from isaacsim import SimulationApp
@@ -56,7 +56,7 @@ def _make_worker(rank: int, scene: str, seed: int, gpu_physics: bool, render: bo
         env = JetBotNavEnv(world, scene_name=scene, control_decimation=decimation,
                            gpu_physics=gpu_physics, render=render)
         env.reset(seed=seed + rank * 1000)
-        env._sim_app = sim_app  # 挂在 env 上防止被 GC
+        env._sim_app = sim_app  # Keep attached to env to avoid garbage collection
         return env
     return _init
 
@@ -75,7 +75,7 @@ def main():
 
     simulation_app = None
     if args.n_envs > 1:
-        # 多进程并行：每个子进程一个 Isaac Sim 实例，父进程只跑策略网络
+        # Multiprocess parallelism: one Isaac Sim instance per child; parent runs only the policy network.
         env = VecMonitor(
             SubprocVecEnv(
                 [_make_worker(i, args.scene, args.seed, args.gpu_physics,
@@ -85,17 +85,17 @@ def main():
             )
         )
     else:
-        # 顺序敏感：SimulationApp 必须先于一切 omni/isaacsim import
+        # Order-sensitive: SimulationApp must precede all omni/isaacsim imports.
         from isaacsim import SimulationApp
 
-        # --render-first 在单环境下开 GUI 窗口（需 DISPLAY），训练过程可视化
+        # --render-first opens GUI in single env (requires DISPLAY), visualizing training.
         simulation_app = SimulationApp({"headless": not args.render_first})
 
         from isaacsim.core.api import World
 
         from rl.env import JetBotNavEnv
 
-        # 物理步长 1/30 + 控制抽取可调：3=10Hz 控制，2=15Hz（吞吐 +10%）
+        # Physics step 1/30 + adjustable decimation: 3=10Hz, 2=15Hz (+10% throughput).
         world = World(stage_units_in_meters=1.0, physics_dt=1.0 / 30.0)
         env = Monitor(
             JetBotNavEnv(world, scene_name=args.scene, control_decimation=args.decimation,
@@ -107,7 +107,7 @@ def main():
     if args.resume:
         cls = PPO if args.algo == "ppo" else SAC
         model = cls.load(args.resume, env=env, tensorboard_log=str(run_dir / "tensorboard"))
-        print(f"[train] 从检查点续训: {args.resume}")
+        print(f"[train] Resuming checkpoint: {args.resume}")
     elif args.algo == "ppo":
         model = PPO(
             "MlpPolicy", env, seed=args.seed, verbose=1,
@@ -130,11 +130,11 @@ def main():
             save_freq=50_000, save_path=str(run_dir / "checkpoints"), name_prefix=args.algo
         ),
     ]
-    print(f"[train] {args.algo} on {args.scene}, 输出目录: {run_dir}")
+    print(f"[train] {args.algo} on {args.scene}, Output directory: {run_dir}")
     model.learn(total_timesteps=args.timesteps, callback=callbacks,
                 reset_num_timesteps=args.resume is None)
     model.save(str(run_dir / "best_model.zip"))
-    print(f"[train] 完成，权重: {run_dir / 'best_model.zip'}")
+    print(f"[train] Completed, weights: {run_dir / 'best_model.zip'}")
 
     if simulation_app is not None:
         simulation_app.close()

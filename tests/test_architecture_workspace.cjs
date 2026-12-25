@@ -9,11 +9,11 @@ test('six reading groups cover each of the 15 modules once',()=>{
   assert.equal(Core.groupForModule('M06'),'motion');
 });
 test('shared files display once while retaining module and naming relationships',()=>{
-  const rows=[{moduleId:'M03',name:'采集',path:'C:/repo/runner.py',oldPath:'old/a.py',status:'已有'},
-    {moduleId:'M04',name:'对齐',path:'C:/repo/runner.py',oldPath:'old/a.py',status:'已有'}];
+  const rows=[{moduleId:'M03',name:'Capture',path:'C:/repo/runner.py',oldPath:'old/a.py',status:'Existing'},
+    {moduleId:'M04',name:'Alignment',path:'C:/repo/runner.py',oldPath:'old/a.py',status:'Existing'}];
   const result=Core.combineAssets(rows);
   assert.equal(result.length,1);assert.deepEqual(result[0].moduleIds,['M03','M04']);
-  assert.deepEqual(result[0].names,['采集','对齐']);assert.deepEqual(result[0].oldPaths,['old/a.py']);
+  assert.deepEqual(result[0].names,['Capture','Alignment']);assert.deepEqual(result[0].oldPaths,['old/a.py']);
   assert.equal(rows.length,2);
 });
 test('legacy editor cache retains edited graphs and maps module/asset tabs into one section',()=>{

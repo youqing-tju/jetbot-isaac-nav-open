@@ -1,10 +1,10 @@
-"""经典导航模式（baseline）。
+"""Conventional navigation mode (baseline).
 
-slam:=True  边建图边导航（slam_toolbox 提供 map->odom）
-slam:=False 需要已有地图，配合 amcl（任务书 d) 的"定位"环节）
+slam:=True  map while navigating (slam_toolbox provides map->odom)
+slam:=False requires existing map and AMCL (localization in original specification item d)
 
-用法: ros2 launch jetbot_bringup nav.launch.py slam:=True
-目标点: rviz 里点 "Nav2 Goal"，或 ros2 topic pub /goal_pose ...
+Usage: ros2 launch jetbot_bringup nav.launch.py slam:=True
+Goal: click "Nav2 Goal" in rviz, or ros2 topic pub /goal_pose ...
 """
 
 from ament_index_python.packages import get_package_share_directory
@@ -36,8 +36,8 @@ def generate_launch_description():
         condition=IfCondition(slam),
     )
 
-    # 用 navigation_launch 而非 bringup_launch：SLAM 模式下定位由 slam_toolbox 负责，
-    # 不需要 amcl，也不需要预先提供地图文件。
+    # Use navigation_launch rather than bringup_launch: slam_toolbox handles localization in SLAM mode,
+    # so AMCL and a pre-existing map are not needed.
     navigation = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(

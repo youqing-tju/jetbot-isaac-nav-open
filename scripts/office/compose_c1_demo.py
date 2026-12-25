@@ -98,34 +98,34 @@ def marker(draw, xy, label, color, *, is_goal=False):
 
 def stable_phase(row, box_y, video_t, run_end):
     if video_t < 0:
-        return "起点就绪", "#235673", "#dfeaf1"
+        return "Start ready", "#235673", "#dfeaf1"
     if video_t >= run_end - 1e-6:
-        return "任务完成", "#08594e", "#cfece2"
+        return "Task complete", "#08594e", "#cfece2"
     if row["hold_s"] > 0:
-        return "保持停稳", "#08594e", "#d8eee7"
+        return "Hold stop", "#08594e", "#d8eee7"
     if row["position_error_m"] < 0.18:
-        return "终点对正与减速", "#145568", "#e0eef1"
+        return "Align and slow", "#145568", "#e0eef1"
     cart = row["cart"]
     if cart["active"] and cart["physics_xy"] is not None:
         if cart["state"] == "stop":
-            return "推车占据通道", "#78521d", "#f3e7d3"
+            return "Cart blocks aisle", "#78521d", "#f3e7d3"
         if abs(cart["physics_xy"][0] - 1.11) < 1.3:
-            return "动态推车驶离", "#78521d", "#f3e7d3"
+            return "Cart departing", "#78521d", "#f3e7d3"
     if box_y - 0.55 < row["xy"][1] < box_y + 0.28:
-        return "绕行静态低箱", "#78521d", "#f3e7d3"
-    return "驶向目标", "#235673", "#dfeaf1"
+        return "Avoid low box", "#78521d", "#f3e7d3"
+    return "Driving to goal", "#235673", "#dfeaf1"
 
 
-def base_layout(task_id, *, title="Office C1 完整任务演示", note="动态推车 + 静态低箱  /  仿真 1×"):
+def base_layout(task_id, *, title="Office C1 complete task demo", note="Moving cart + low box  /  Simulation 1×"):
     frame = Image.new("RGB", SIZE, COLOR_BG)
     draw = ImageDraw.Draw(frame)
     draw.rectangle((0, 0, 1920, 8), fill="#116c64")
     text(draw, (40, 25), title, 42, bold=True)
-    text(draw, (42, 83), "JetBot  ·  激光 + 深度  ·  PPO 双轮控制", 22, color=COLOR_MUTED)
+    text(draw, (42, 83), "JetBot  ·  LiDAR + depth  ·  PPO wheel control", 22, color=COLOR_MUTED)
     text(draw, (1874, 34), task_id, 26, bold=True, anchor="ra")
     text(draw, (1874, 77), note, 21, color=COLOR_MUTED, anchor="ra")
     draw.rounded_rectangle((1296, 124, 1881, 599), radius=9, fill="#ffffff", outline=COLOR_LINE, width=2)
-    text(draw, (1321, 133), "车载 RGB 视角", 24, bold=True)
+    text(draw, (1321, 133), "Onboard RGB view", 24, bold=True)
     draw.rounded_rectangle((1296, 620, 1881, 1036), radius=9, fill="#ffffff", outline=COLOR_LINE, width=2)
     return frame
 
@@ -146,9 +146,9 @@ def render_views(base, overview, onboard, row, task_t, duration, marker_xy=None,
     if marker_xy is not None:
         start, goal = marker_xy
         if start is not None:
-            marker(draw, start, "起点", "#29495e")
+            marker(draw, start, "Start", "#29495e")
         if goal is not None:
-            marker(draw, goal, "目标", "#116c64", is_goal=True)
+            marker(draw, goal, "Goal", "#116c64", is_goal=True)
 
     phase, color, fill = badge
     draw.rounded_rectangle((1321, 645, 1558, 692), 8, fill=fill)
@@ -162,10 +162,10 @@ def render_views(base, overview, onboard, row, task_t, duration, marker_xy=None,
 
     linear, angular = row["linear_mps"], row["angular_rad_s"]
     metrics = (
-        ("位置误差", f"{100 * row['position_error_m']:.2f} cm"),
-        ("朝向误差", f"{abs(row['yaw_error_deg']):.2f}°"),
-        ("平面速度", f"{linear:.3f} m/s" if linear is not None else "–"),
-        ("角速度", f"{angular:.3f} rad/s" if angular is not None else "–"),
+        ("Position error", f"{100 * row['position_error_m']:.2f} cm"),
+        ("Heading error", f"{abs(row['yaw_error_deg']):.2f}°"),
+        ("Planar speed", f"{linear:.3f} m/s" if linear is not None else "–"),
+        ("Angular speed", f"{angular:.3f} rad/s" if angular is not None else "–"),
     )
     for i, (label, value) in enumerate(metrics):
         x, y = 1321 + (i % 2) * 274, 751 + (i // 2) * 92
@@ -174,7 +174,7 @@ def render_views(base, overview, onboard, row, task_t, duration, marker_xy=None,
     draw.line((1321, 933, 1857, 933), fill=COLOR_LINE, width=2)
     if footer is None:
         hold = min(0.5, row["hold_s"])
-        text(draw, (1321, 962), "连续停稳", 21, color=COLOR_MUTED)
+        text(draw, (1321, 962), "Stop hold", 21, color=COLOR_MUTED)
         text(draw, (1857, 961), f"{hold:.2f} / 0.50 s", 27, color=COLOR_TEAL, bold=True, anchor="ra")
     else:
         text(draw, (1321, 962), footer, 21, color=color)

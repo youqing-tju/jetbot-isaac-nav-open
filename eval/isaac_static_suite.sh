@@ -1,18 +1,18 @@
 #!/bin/bash
-# 单轮 Isaac 导航跑批（自包含版，2026-10-12 从 /tmp 收进仓库）
+# Single-run Isaac navigation batch (self-contained, moved from /tmp into the repository on 2026-10-12)
 #
 #   usage: isaac_static_suite.sh <A|B|C> <run_idx> [horizon] [lane] [mode]
-#          mode = static(默认) | dyn
+#          mode = static(default) | dyn
 #
-# 特性（都是踩坑换来的，别删）：
-#   * 每 lane 独立 ROS_DOMAIN_ID / FACTORY_INSTANCE / FACTORY_LOCK_DIR
-#   * PhysX 硬体检：grep -c "PhysX error" 非 0 -> 重启本 lane（显存 OOM 会静默产出垃圾数据）
-#   * nav 就绪 gate：等 navigate_to_pose action server + map->base_link TF（否则 goal 被拒，
-#     会被误记成"1 秒的失败轮"）
-#   * H2 监督器：运行中出现 "Transform data too old" -> 判楔死 -> 重启 nav 重跑该轮
-#   * 录制：planner 期间 touch $DEMO_DIR/rec.on，结束后删除并等 rec.done；
-#     轮次成功(reached_0.35)才把 gif/mp4 保留成交付名，失败即删
-#   * 每轮无论成败都留 CSV + summary + nav 记录
+# Features (added after debugging, retain them):
+#    * Independent ROS_DOMAIN_ID / FACTORY_INSTANCE / FACTORY_LOCK_DIR for each lane
+#    * PhysX check: grep -c "PhysX error" nonzero -> restart lane (VRAM OOM can silently corrupt data)
+#    * Navigation readiness gate: wait for navigate_to_pose server + map->base_link TF (otherwise rejected goals
+#      are mistakenly counted as one-second failed trials)
+#    * H2 supervisor: "Transform data too old" during execution -> stalled -> restart nav and rerun trial
+#    * Recording: touch $DEMO_DIR/rec.on during planning, then remove and wait for rec.done;
+#      keep gif/mp4 under delivery names only for successful trials (reached_0.35), otherwise delete
+#    * Retain CSV + summary + nav records for every trial regardless of outcome
 set +u
 PLAN="$1"; IDX="$2"; HORIZON="${3:-0.8}"; LANE="${4:-0}"; MODE="${5:-static}"
 GOAL_X=7.2; GOAL_Y=2.3; TOL=0.35
@@ -48,7 +48,7 @@ start_isaac_lane() {
   for i in $(seq 1 90); do grep -q FACTORY_SLAM_READY $T/isaac.log 2>/dev/null && break; sleep 3; done
 }
 
-check_physx() {           # $1=1 -> 允许重启一次
+check_physx() {           # $1=1 -> allow one restart
   local allow_retry="${1:-0}"
   local px; px=$(grep -c "PhysX error" $T/isaac.log 2>/dev/null); px=${px:-0}; px=${px//[^0-9]/}
   if [ "$px" != "0" ]; then
@@ -82,7 +82,7 @@ start_nav_fresh() {
   ROS_DOMAIN_ID=$LANE timeout 200 python3 $REPO/eval/wait_nav_ready.py --timeout 180 > $T/navready.log 2>&1
 }
 
-# ---- 起链 ----
+# ---- Bring up pipeline ----
 stop_chain
 start_isaac_lane
 grep -q FACTORY_SLAM_READY $T/isaac.log || { echo "[$TAG] isaac_not_ready"; exit 2; }
@@ -107,7 +107,7 @@ case "$PLAN" in
        --goal-odom "$GOAL_X" "$GOAL_Y" --scan-topic /scan_filtered --max-sim-seconds 90) ;;
 esac
 
-# ---- attempt 循环（含 H2 监督器 + 录制）----
+# ---- Attempt loop (including H2 supervisor + recording) ----
 ATTEMPT=0; MAXA=3; NEWERR=0
 while [ $ATTEMPT -lt $MAXA ]; do
   ATTEMPT=$((ATTEMPT+1))
@@ -115,7 +115,7 @@ while [ $ATTEMPT -lt $MAXA ]; do
   ERR0=$(grep -c "Transform data too old" $T/nav.log 2>/dev/null); ERR0=${ERR0:-0}; ERR0=${ERR0//[^0-9]/}
 
   rm -f $DEMO_DIR/rec.done
-  touch $DEMO_DIR/rec.on                      # 开录
+  touch $DEMO_DIR/rec.on                      # start recording
   setsid nohup env ROS_DOMAIN_ID=$LANE python3 eval/isaac_policy_eval.py \
     --goal-world $GOAL_X $GOAL_Y --tag "$TAG" --goal-tol $TOL --max-sim-seconds 280 \
     > $T/eval_${TAG}.log 2>&1 &
@@ -126,7 +126,7 @@ while [ $ATTEMPT -lt $MAXA ]; do
   sleep 2
   kill -INT $REC 2>/dev/null
   sleep 2
-  rm -f $DEMO_DIR/rec.on                      # 关录，等相机把 gif/mp4 落盘
+  rm -f $DEMO_DIR/rec.on                      # stop recording; wait for camera to write gif/mp4
   for i in $(seq 1 40); do [ -f $DEMO_DIR/rec.done ] && break; sleep 2; done
 
   if [ "$PLAN" = "A" ] || [ "$PLAN" = "B" ]; then
@@ -139,7 +139,7 @@ while [ $ATTEMPT -lt $MAXA ]; do
   rm -f $DEMO_DIR/${TAG}.gif $DEMO_DIR/${TAG}.mp4
 done
 
-# ---- 落盘 ----
+# ---- Write results ----
 mkdir -p eval/results/logs
 if [ "$PLAN" = "A" ] || [ "$PLAN" = "B" ]; then
   cp $T/nav.log "eval/results/logs/nav_${TAG}.log" 2>/dev/null
@@ -150,7 +150,7 @@ else
     > "eval/results/logs/nav_${TAG}.txt"
 fi
 
-# 成功轮才把录像收为交付名
+# Keep recording under delivery name only for successful trials
 ERR=$(python3 -c "import json;print(json.load(open('eval/results/isaac_${TAG}_summary.json'))['end_err_m'])" 2>/dev/null)
 OK=0
 [ -n "$ERR" ] && python3 -c "import sys; sys.exit(0 if float('$ERR') < $TOL else 1)" && OK=1

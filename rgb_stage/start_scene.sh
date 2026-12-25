@@ -1,6 +1,6 @@
 #!/bin/bash
-# 启动冻结的 RGB 场景（Isaac Sim 4.5 + ROS 2 bridge + 机载 RGB）
-#   bash rgb_stage/start_scene.sh            # 有窗口
+# Launch frozen RGB scene (Isaac Sim 4.5 + ROS 2 bridge + onboard RGB)
+#    bash rgb_stage/start_scene.sh            # windowed
 #   C_HEADLESS=1 bash rgb_stage/start_scene.sh
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -9,7 +9,7 @@ ISAAC="${JETBOT_ISAAC:-/opt/jetbot/isaacsim}"
 LOCK=/tmp/jetbot_rgb_scene.lock
 
 exec 9>"$LOCK"
-flock -n 9 || { echo "RGB 场景已有一个实例在运行（$LOCK）" >&2; exit 1; }
+flock -n 9 || { echo "RGB scene instance already running ($LOCK)" >&2; exit 1; }
 
 export DISPLAY="${DISPLAY:-:1}"
 if [[ -z "${XAUTHORITY:-}" ]]; then
@@ -32,7 +32,7 @@ export XDG_CACHE_HOME="${JETBOT_DATA_HOME:-/home/admin/jetbot-data}/cache"
 
 EXEC_SCRIPT="$HERE/boot_scene.py"
 if [[ "${1:-}" == "--exec-only" ]]; then
-  [[ -n "${2:-}" ]] || { echo "用法: start_scene.sh --exec-only <script.py>" >&2; exit 2; }
+  [[ -n "${2:-}" ]] || { echo "Usage: start_scene.sh --exec-only <script.py>" >&2; exit 2; }
   EXEC_SCRIPT="$HERE/$2"
 fi
 

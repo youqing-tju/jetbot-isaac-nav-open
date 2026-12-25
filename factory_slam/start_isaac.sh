@@ -3,22 +3,22 @@
 set -e
 source /home/admin/factory_slam/common.sh
 single_instance isaac
-# 单实例保护改为"按实例"（2026-10-11）：上面的 flock 已保证同一个
-# FACTORY_INSTANCE 不会被重复启动；原来的全局 pgrep 守卫会让第二条并行链直接
-# 起不来（实测 lane1 报 'Isaac Sim is already running'），已移除。
-# 并行时务必给每个实例不同的 ROS_DOMAIN_ID / FACTORY_INSTANCE，否则 DDS 会串台。
+# Single-instance guard is now per-instance (2026-10-11): flock above ensures the same
+# FACTORY_INSTANCE cannot be started twice; the original global pgrep guard prevented the second
+# parallel pipeline from starting (lane1 reported 'Isaac Sim is already running'); it was removed.
+# Always assign distinct ROS_DOMAIN_ID / FACTORY_INSTANCE values for parallel instances to avoid DDS cross-talk.
 if [[ ! -f "$FACTORY_SLAM_SCENE" ]]; then
   echo "Scene $FACTORY_SLAM_SCENE not found; run prepare_scene.py first." >&2
   exit 1
 fi
 desktop_environment
 cd /home/admin/isaacsim
-# 无窗口模式：批量实验用 FACTORY_ISAAC_HEADLESS=1 省显存；
-# 只有录演示/路演需要看画面时才用窗口模式。
-# 依据：窗口模式单台 1.2~3.9 GB，4 台峰值 15.1/16.4 GB 并触发
+# Headless mode: use FACTORY_ISAAC_HEADLESS=1 for batch experiments to reduce VRAM;
+# use windowed mode only when recording or presenting.
+# Evidence: one windowed instance used 1.2-3.9 GB, four peaked at 15.1/16.4 GB and triggered
 #   "PhysX error: GPU solveInternalConstraints fail to launch kernel!!"
-#   —— 物理求解器静默损坏：车照动、话题照发，但数据是垃圾。
-# 并行时务必给每个实例不同的 ROS_DOMAIN_ID / FACTORY_INSTANCE，否则 DDS 会串台。
+#  -- silently corrupted physics: robot moves and topics publish, but data is invalid.
+# Always assign distinct ROS_DOMAIN_ID / FACTORY_INSTANCE values for parallel instances to avoid DDS cross-talk.
 ISAAC_ARGS=()
 if [[ "${FACTORY_ISAAC_HEADLESS:-0}" == "1" ]]; then
   ISAAC_ARGS+=(--no-window)

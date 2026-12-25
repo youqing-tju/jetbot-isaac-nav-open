@@ -1,6 +1,6 @@
-"""对比实验出图：读取 benchmarks/results/*.csv，生成报告用对比图。
+"""Generate comparison figures from benchmarks/results/*.csv for reports.
 
-用法: python3 benchmarks/plot_results.py --results benchmarks/results --out benchmarks/results/figs
+Usage: python3 benchmarks/plot_results.py --results benchmarks/results --out benchmarks/results/figs
 """
 
 import argparse
@@ -13,10 +13,10 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 METRICS = [
-    ("success", "成功率"),
-    ("duration", "平均耗时 (s)"),
-    ("path_length", "平均路径长度 (m)"),
-    ("smoothness", "轨迹平滑度 |Δω|"),
+    ("success", "Success rate"),
+    ("duration", "Mean duration (s)"),
+    ("path_length", "Mean path length (m)"),
+    ("smoothness", "Trajectory smoothness |Δω|"),
 ]
 
 
@@ -28,7 +28,7 @@ def main():
 
     frames = [pd.read_csv(f) for f in Path(args.results).glob("*.csv")]
     if not frames:
-        raise SystemExit(f"{args.results} 下没有 CSV，先跑 run_benchmark.py")
+        raise SystemExit(f"No CSV files in {args.results}; run run_benchmark.py first")
     df = pd.concat(frames, ignore_index=True)
 
     out = Path(args.out)
@@ -47,7 +47,7 @@ def main():
     summary = df.groupby("method")[["success", "duration", "path_length", "smoothness"]].mean()
     summary.to_markdown(out / "summary.md")
     print(summary)
-    print(f"图表输出到 {out}")
+    print(f"Figures written to {out}")
 
 
 if __name__ == "__main__":

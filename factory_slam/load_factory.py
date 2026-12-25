@@ -7,7 +7,7 @@ Environment variables (set by start_isaac.sh):
   FACTORY_GEOMETRY_CHECK  1 = cross-check RTX LiDAR points against the factory obstacles
 
 The obstacle motion parameters are taken verbatim from the handover document
-(工厂场景与障碍物设置交接说明.md, section 3): X/Z fixed, Y in [-0.5, 1.0] m, 1.0 m/s.
+(Original factory scene and obstacle setup handoff.md, section 3): X/Z fixed, Y in [-0.5, 1.0] m, 1.0 m/s.
 SLAM itself is a static-mapping run, so the obstacle stays still unless the flag is set.
 """
 import asyncio
@@ -51,7 +51,7 @@ def _log(name, payload):
 
 
 def start_obstacle_motion():
-    """Y-axis来回 motion of the kinematic obstacle, copied from the handover script."""
+    """Y-axisback-and-forth motion of the kinematic obstacle, copied from the handover script."""
     global _obstacle_sub
     from pxr import Gf, UsdGeom
 
@@ -202,10 +202,10 @@ async def main():
             await geometry_check(stage)
         except Exception as exc:
             print(f'FACTORY_SLAM_GEOMETRY_FAILED: {exc}', flush=True)
-    # 演示相机（2026-10-12）：仅当 FACTORY_DEMO_DIR 设置时启用，否则零影响。
+    # Demo camera (2026-10-12): enabled only when FACTORY_DEMO_DIR is set, otherwise no impact.
     if os.environ.get('FACTORY_DEMO_DIR'):
         try:
-            # --exec 不会把脚本目录放进 sys.path，显式加上
+            # --exec does not add the script directory to sys.path, so add it explicitly.
             import sys as _sys
             _here = os.path.dirname(os.path.abspath(__file__))
             if _here not in _sys.path:

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 动态障碍控制（C 环境）：pause / resume / reset [phase] / speed <m/s>
+# Dynamic obstacle control (environment C): pause / resume / reset [phase] / speed <m/s>
 #   bash scenes/obstacle_ctl.sh pause
 #   bash scenes/obstacle_ctl.sh resume
 #   bash scenes/obstacle_ctl.sh reset 0.25
@@ -26,11 +26,11 @@ elif cmd in ('reset', 'seek'):
         data['phase'] = float(arg) % 1.0
 elif cmd == 'speed':
     if not arg:
-        raise SystemExit('speed 需要一个数值，例如 0.8')
+        raise SystemExit('speed requires a number, e.g. 0.8')
     data['command'] = 'set'
     data['speed'] = float(arg)
 else:
-    raise SystemExit('用法: obstacle_ctl.sh pause|resume|reset [phase]|speed <m/s>')
+    raise SystemExit('Usage: obstacle_ctl.sh pause|resume|reset [phase]|speed <m/s>')
 tmp = ctl + '.tmp'
 with open(tmp, 'w') as fh:
     json.dump(data, fh)

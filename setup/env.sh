@@ -1,5 +1,5 @@
 #!/bin/bash
-# 复现脚本共用变量。执行前可 export 覆盖，例如：
+# Shared reproduction variables. Override with export before running, e.g.:
 #   export JETBOT_BASE=/data/jetbot
 _here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export JETBOT_REPO="${JETBOT_REPO:-$(cd "$_here/.." && pwd)}"

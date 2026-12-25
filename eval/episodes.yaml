@@ -10,7 +10,7 @@
 # Seeds are balanced: none x4, 11 x4, 22 x4.
 
 spawn_world: [0.0, 0.0, 0.0]   # TODO(cloud): verify against /odom on first boot
-                               # (待核对点1: ros2 topic echo /odom --once, robot untouched)
+                               # (Pending check 1: ros2 topic echo /odom --once, robot untouched)
 goal_tolerance: 0.25           # judged on the world-frame trajectory (metrics.py)
 timeout_sim_seconds: 240       # per-leg budget; the room diagonal is ~12 m
 methods: [nav2, hybrid, e2e]

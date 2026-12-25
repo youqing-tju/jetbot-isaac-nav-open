@@ -2,7 +2,7 @@
 <package format="3">
   <name>jetbot_rl_controller</name>
   <version>0.1.0</version>
-  <description>PPO 局部导航策略节点：订阅目标点，向 planner_server 要全局路径，输出 /cmd_vel</description>
+  <description>PPO local navigation policy node: subscribe to goal, request global path from planner_server, publish /cmd_vel</description>
   <maintainer email="youqing@example.com">youqing</maintainer>
   <license>MIT</license>
 

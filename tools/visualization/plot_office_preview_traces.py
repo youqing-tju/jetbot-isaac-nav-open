@@ -31,34 +31,34 @@ def main():
     metadata = json.loads((args.inputs / "office_orthographic.json").read_text(encoding="utf-8"))
     image = plt.imread(args.inputs / "office_orthographic.png")
     fig, (west, pair) = plt.subplots(1, 2, figsize=(10.5, 5.5), layout="constrained")
-    fig.suptitle("首轮引导权重 · Office 真实闭环预览", fontsize=15)
+    fig.suptitle("Initial guided weights · Office closed-loop preview", fontsize=15)
     for axes in (west, pair):
         axes.imshow(image, extent=metadata["extent_world_xy_m"], alpha=.52)
         axes.set_aspect("equal")
         axes.set_xlabel("X (m)")
         axes.set_ylabel("Y (m)")
     long = review["long_route"]
-    west.plot(*np.asarray(long["static_reference_xy"]).T, color="#1d588c", lw=2, ls="--", label="静态地图引导")
+    west.plot(*np.asarray(long["static_reference_xy"]).T, color="#1d588c", lw=2, ls="--", label="Static map guidance")
     path = episode_path(args.traces / f"{long['id']}.jsonl")
-    west.plot(*path.T, color="#a8322e", lw=2.2, label="PPO 实测轨迹")
-    west.scatter(*path[-1], s=48, color="#a8322e", marker="x", zorder=5, label="碰撞")
+    west.plot(*path.T, color="#a8322e", lw=2.2, label="Measured PPO trajectory")
+    west.scatter(*path[-1], s=48, color="#a8322e", marker="x", zorder=5, label="Collision")
     a,b,c,d = long["cart"]["swept_xy_bounds"]
-    west.add_patch(Rectangle((a,b), c-a, d-b, alpha=.35, color="#d78c1d", label="推车扫掠区"))
-    west.set(xlim=(-4.02,-2.37), ylim=(-8.94,-6.66), title="长任务起步 · 7.0 s 撞家具")
+    west.add_patch(Rectangle((a,b), c-a, d-b, alpha=.35, color="#d78c1d", label="Cart swept area"))
+    west.set(xlim=(-4.02,-2.37), ylim=(-8.94,-6.66), title="Long task start · furniture collision at 7.0 s")
     west.legend(loc="upper right", fontsize=9)
 
     box_pair = review["box_pair"]
-    pair.plot(*np.asarray(box_pair["static_reference_xy"]).T, color="#1d588c", lw=2, ls="--", label="共用引导")
+    pair.plot(*np.asarray(box_pair["static_reference_xy"]).T, color="#1d588c", lw=2, ls="--", label="Shared guidance")
     for box in box_pair["variants"]:
         a,b,c,d = box["xy_bounds"]
         pair.add_patch(Rectangle((a,b), c-a, d-b, fill=False, edgecolor="#96375e", linewidth=1.2))
     for suffix, color, style, label in (
-        ("RIGHT","#0a7062","-","只能右绕"), ("LEFT","#af3972","--","只能左绕"), ("EMPTY","#ad5720",":","无箱")
+        ("RIGHT","#0a7062","-","Right side only"), ("LEFT","#af3972","--","Left side only"), ("EMPTY","#ad5720",":","No box")
     ):
         path = episode_path(args.traces / f"OFFICE-REVIEW-BOX-{suffix}.jsonl")
         pair.plot(*path.T, color=color, lw=2.2, ls=style, label=label)
         pair.scatter(*path[-1], s=40, color=color, marker="x", zorder=5)
-    pair.set(xlim=(.22,1.63), ylim=(-6.35,-4.49), title="有箱和无箱 · 均在 2.3 s 撞柜体")
+    pair.set(xlim=(.22,1.63), ylim=(-6.35,-4.49), title="With and without box · cabinet collision at 2.3 s in both")
     pair.legend(loc="upper left", fontsize=9)
     fig.savefig(args.out, dpi=170)
     plt.close(fig)

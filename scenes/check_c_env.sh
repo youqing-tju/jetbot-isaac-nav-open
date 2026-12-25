@@ -1,5 +1,5 @@
 #!/bin/bash
-# C 环境 ROS 侧验收：话题、频率、时钟、TF、里程计。
+# ROS-side acceptance for candidate C: topics, frequency, clock, TF, odometry.
 #   bash scenes/check_c_env.sh
 set +u
 source /opt/ros/humble/setup.bash
